@@ -156,9 +156,35 @@
       "en": "Fellow Cultivator",
       "hu": "kultivátortárs",
       "context": "kultivátorok egymás közti megszólítása. egy xianxia sorozat glossaryja alapján („önművelőtárs”, a „cultivation” döntéséhez igazítva)"
+    },
+    {
+      "en": "esteemed sect leaders",
+      "hu": "tisztelt rendfők",
+      "context": "诸位宗主 — rendfők udvarias, többes számú megszólítása"
+    },
+    {
+      "en": "Saintess",
+      "hu": "Szent",
+      "context": "圣女 — szent nő, istennő földi alakja vagy papnője; rövid megszólításként is „Szent”"
+    },
+    {
+      "en": "Demon Queen",
+      "hu": "Démonkirálynő",
+      "context": "妖王 (nő) — a démonok uralkodónője; vö. Demon King = démonkirály"
     }
   ],
-  "place_names": [],
+  "place_names": [
+    {
+      "en": "Upper Divine Realm",
+      "hu": "Felső Isteni Birodalom",
+      "context": "上神界 — az istenek felső világa"
+    },
+    {
+      "en": "Divine Realm",
+      "hu": "Isteni Birodalom",
+      "context": "神界 — az istenek világa; vö. Upper Divine Realm = Felső Isteni Birodalom"
+    }
+  ],
   "special_terms": [
     {
       "en": "cultivation",
@@ -764,6 +790,161 @@
       "en": "spirit fields",
       "hu": "szellemi földek",
       "context": "灵田 — szellemi energiával átjárt szántóföldek"
+    },
+    {
+      "en": "immortal core",
+      "hu": "halhatatlan mag",
+      "context": "仙元 — a halhatatlan művelő belső magja; ha összetörik, a művelő halandóvá válik"
+    },
+    {
+      "en": "immortal power",
+      "hu": "halhatatlan erő",
+      "context": "仙力 — halhatatlan művelő ereje; vö. immortal core = halhatatlan mag"
+    },
+    {
+      "en": "demonic power",
+      "hu": "démoni erő",
+      "context": "妖力 — démonok ereje; vö. demonic core = démonmag"
+    },
+    {
+      "en": "sea of consciousness",
+      "hu": "tudat tengere",
+      "context": "识海 — a művelő tudatának belső tere"
+    },
+    {
+      "en": "immortal path",
+      "hu": "halhatatlanság útja",
+      "context": "仙道 — a halhatatlanság felé vezető művelés útja; „hit a halhatatlanság útjában”"
+    },
+    {
+      "en": "ancient demon",
+      "hu": "ősi démon",
+      "context": "上古大妖 — ősidők óta létező hatalmas démon; „mighty ancient demon” = hatalmas ősi démon"
+    },
+    {
+      "en": "sword spirit",
+      "hu": "kardszellem",
+      "context": "剑灵 — kardban lakozó szellem"
+    },
+    {
+      "en": "divine artifact",
+      "hu": "isteni ereklye",
+      "context": "神器 — istenség által készített varázstárgy; vö. artifact = ereklye"
+    },
+    {
+      "en": "divine talisman",
+      "hu": "isteni talizmán",
+      "context": "isteni hatalommal bíró talizmán"
+    },
+    {
+      "en": "divine seal",
+      "hu": "isteni pecsét",
+      "context": "istenség által rótt pecsét; vö. seal = pecsét"
+    },
+    {
+      "en": "divine soul",
+      "hu": "isteni lélek",
+      "context": "神魄 — istenség lelke; nem azonos az ősszellemmel (元神, primal spirit)"
+    },
+    {
+      "en": "divine curse",
+      "hu": "isteni átok",
+      "context": "神咒 — istenség által kirótt átok"
+    },
+    {
+      "en": "divine blood",
+      "hu": "isteni vér",
+      "context": "神血 — istenség vére"
+    },
+    {
+      "en": "divine punishment",
+      "hu": "isteni csapás",
+      "context": "天罚 — az ég büntetése; „three strikes of divine punishment” = három isteni csapás"
+    },
+    {
+      "en": "Heaven's punishment",
+      "hu": "isteni csapás",
+      "context": "天罚 — a „divine punishment” másik angol alakja, szintén isteni csapás"
+    },
+    {
+      "en": "high deity",
+      "hu": "magas rangú istenség",
+      "context": "上神 — magas rangú isten; sorozatban felülírható"
+    },
+    {
+      "en": "illusion array",
+      "hu": "illúzióformáció",
+      "context": "迷阵 — megtévesztő formáció; vö. array = formáció"
+    },
+    {
+      "en": "focal point",
+      "hu": "a formáció középpontja",
+      "context": "阵眼 — a formáció kulcspontja; nem „gócpont”"
+    },
+    {
+      "en": "illusion spell",
+      "hu": "illúziókeltő varázslat",
+      "context": "障目术 — a látást megtévesztő varázslat"
+    },
+    {
+      "en": "mind-control spell",
+      "hu": "elmeuraló varázslat",
+      "context": "摄魂术 — mások elméjét uraló varázslat"
+    },
+    {
+      "en": "curse mark",
+      "hu": "átokjel",
+      "context": "咒印 — talizmán vagy átok által hagyott jel"
+    },
+    {
+      "en": "dark arts",
+      "hu": "sötét mágia",
+      "context": "邪术 — tiltott, gonosz varázslás; a „forbidden arts” is ez; nem „tiltott tanok”"
+    },
+    {
+      "en": "forbidden ritual",
+      "hu": "tiltott rituálé",
+      "context": "禁术 — tiltott szertartás vagy technika"
+    },
+    {
+      "en": "soul lamp",
+      "hu": "lélekmécses",
+      "context": "魂灯 — lélekből vagy lélekhez kötött mécses, a lélek állapotát jelzi vagy utat mutat"
+    },
+    {
+      "en": "blood oath",
+      "hu": "véreskü",
+      "context": "véresküvel tett fogadalom; ragozva: véresküt tettek"
+    },
+    {
+      "en": "blood pact",
+      "hu": "vérszerződés",
+      "context": "血契 — két fél közti vérrel kötött szerződés; nem azonos a „blood oath” = véreskü-vel"
+    },
+    {
+      "en": "marriage thread",
+      "hu": "sorsfonal",
+      "context": "姻缘线 — a szerelmeseket összekötő sorsfonal"
+    },
+    {
+      "en": "succession trial",
+      "hu": "utódlási próba",
+      "context": "宗主试炼 — a rendfő utódjának kiválasztására tartott próba"
+    },
+    {
+      "en": "succession assembly",
+      "hu": "utódlási gyűlés",
+      "context": "a rendfő-utódlás kihirdetésére tartott gyűlés; vö. succession trial = utódlási próba"
+    },
+    {
+      "en": "sect leader's wife",
+      "hu": "a rendfő felesége",
+      "context": "宗主夫人 — a rendfő hitvese"
+    },
+    {
+      "en": "murderous aura",
+      "hu": "gyilkos kisugárzás",
+      "context": "杀气 — gyilkos szándékot sugárzó kisugárzás"
     }
   ],
   "phrases": [

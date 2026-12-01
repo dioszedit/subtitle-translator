@@ -274,6 +274,11 @@
       "en": "Heaven",
       "hu": "Ég",
       "context": "天, a sors és igazságosztó ég; nagybetűvel, ha személyként szólítják. 1 sorozat."
+    },
+    {
+      "en": "New Year's Day",
+      "hu": "újév napja",
+      "context": "春节/新年 — a holdújév első napja (vö. „New Year's Eve” = óév estéje)"
     }
   ],
   "phrases": [
@@ -306,6 +311,26 @@
       "en": "Bottoms up!",
       "hu": "Fenékig!",
       "context": "koccintáskor (乾杯). 1 sorozat."
+    },
+    {
+      "en": "First, bow to Heaven and Earth.",
+      "hu": "Első meghajlás az Ég és a Föld előtt.",
+      "context": "kínai esküvői szertartás: az első meghajlás"
+    },
+    {
+      "en": "Second, bow to your parents.",
+      "hu": "Második meghajlás a szülők előtt.",
+      "context": "kínai esküvői szertartás: a második meghajlás"
+    },
+    {
+      "en": "Third, bow to each other.",
+      "hu": "Harmadik meghajlás egymás előtt.",
+      "context": "kínai esküvői szertartás: a harmadik meghajlás"
+    },
+    {
+      "en": "The rituals are complete!",
+      "hu": "A szertartás véget ért!",
+      "context": "kínai esküvői szertartás zárómondata"
     }
   ]
 }
