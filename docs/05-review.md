@@ -6,7 +6,7 @@
 
 > **Két review-kör (mérés, 2026-11):** három, Opus-szal fordított részen (összesen
 > 2151 felirat; két angol és egy kínai forrású) az alapértelmezett Antigravity-review
-> (`gemini-3.8-flash`, `high` effort) és a Claude Opus-review találatait egyenként a
+> (akkor még `gemini-3.8-flash`, `high` effort; 2026-12 óta `gemini-4-hydrogen`) és a Claude Opus-review találatait egyenként a
 > forráshoz mértük.
 >
 > | | Valódi javítás |
@@ -29,7 +29,7 @@
 
 ### Antigravity review (`subtr.py review` — az alapérték)
 ```powershell
-# defaults.env: antigravity, gemini-3.8-flash, effort high → gemini-3.8-flash-high
+# defaults.env: antigravity, gemini-4-hydrogen, effort high → gemini-4-hydrogen-high
 # (előfizetésből, API-kvóta nélkül) — a modellválasztás mérése: 4. fejezet, Antigravity fordító
 python subtr.py review "output\hun.srt"
 python subtr.py review "output\hun.srt" --provider antigravity --model claude-opus-5-5-high   # más modell: agy models

@@ -6,7 +6,7 @@
 
 | Modell | Mire jó |
 |---|---|
-| `gemini-3.8-flash` | A `defaults.env` Gemini-modellje (API-n és Antigravityn is); a legújabb Flash. Az Antigravity-ágon mért review-n a 3.6-nál jóval több valódi hibát talált (lásd: [Antigravity fordító](04-forditas.md#antigravity-fordító-subtrpy-translate---provider-antigravity--alternatíva)). |
+| `gemini-3.8-flash` | A `defaults.env` Gemini API-modellje; a legújabb Flash. Az Antigravityben 2026-12 óta csak Enterprise-előfizetéssel érhető el (ott a `gemini-4-hydrogen` a default). Az Antigravity-ágon mért review-n a 3.6-nál jóval több valódi hibát talált (lásd: [Antigravity fordító](04-forditas.md#antigravity-fordító-subtrpy-translate---provider-antigravity--alternatíva)). |
 | `gemini-3.6-flash` | Az előző Flash: az API-n elérhető (Stable, saját napi kerettel), 2026 októberében csak átmenetileg nem volt hívható. A napi limitnél használt tartaléklista első eleme. Az Antigravityben csak Enterprise-előfizetéssel érhető el (lásd: [Antigravity fordító](04-forditas.md#antigravity-fordító-subtrpy-translate---provider-antigravity--alternatíva)). |
 | `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` | Olcsó, gyors, **bő napi kvóta** free tier-en. Nagy tömegű fordításra, illetve ha a nem-lite napi limit elfogyott. |
 | `gemini-flash-latest`, `gemini-flash-lite-latest`, `gemini-pro-latest` | Alias-ok, mindig az adott sáv legújabb kiadására mutatnak. Kényelmes, de nem determinisztikus (kiadásváltáskor csendben más modellt kapsz). |

@@ -236,7 +236,7 @@ def test_defaults_env_feloldhato(monkeypatch):
         for provider in (None,) + config.PROVIDERS:
             config.resolve_settings(task, cli_provider=provider)
     review = config.resolve_settings("review")
-    assert (review.provider, review.model) == ("antigravity", "gemini-3.8-flash-high")
+    assert (review.provider, review.model) == ("antigravity", "gemini-4-hydrogen-high")
 
 
 def test_nincs_beegetett_modellnev_a_taskokban():
@@ -489,34 +489,37 @@ def test_setting_env_erosebb_a_defaultsnal(defaults):
 
 
 @pytest.mark.parametrize("old,new", [
-    ("gemini-3.1-pro-high", "gemini-3.8-flash-high"),
-    ("gemini-3.1-pro-low", "gemini-3.8-flash-low"),
-    ("gemini-3.6-flash-medium", "gemini-3.8-flash-medium"),
-    ("gemini-3.7-flash-high", "gemini-3.8-flash-high"),
-    ("gemini-3.8-flash-low", "gemini-3.8-flash-low"),      # érvényes: változatlan
+    ("gemini-3.1-pro-high", "gemini-4-hydrogen-high"),
+    ("gemini-3.1-pro-low", "gemini-4-hydrogen-low"),
+    ("gemini-3.6-flash-medium", "gemini-4-hydrogen-medium"),
+    ("gemini-3.7-flash-high", "gemini-4-hydrogen-high"),
+    ("gemini-3.8-flash-high", "gemini-4-hydrogen-high"),
+    ("gemini-4-hydrogen-low", "gemini-4-hydrogen-low"),    # érvényes: változatlan
+    ("gemini-4-neon-high", "gemini-4-neon-high"),          # érvényes: változatlan
 ])
 def test_kivezetett_antigravity_modell_utodra_valt(old, new, defaults, capsys):
-    # nem Enterprise: az `agy models` csak a 3.8 Flasht kínálja
+    # nem Enterprise (Ultra, 2026-12): az `agy models` csak Gemini 4-et kínál
     defaults.setattr(config, "antigravity_available_models",
-                     lambda: {"gemini-3.8-flash-high", "gemini-3.8-flash-medium",
-                              "gemini-3.8-flash-low"})
+                     lambda: {"gemini-4-hydrogen-high", "gemini-4-hydrogen-medium",
+                              "gemini-4-hydrogen-low", "gemini-4-neon-high"})
     assert _model("review", "antigravity", old) == new
     assert ("Enterprise" in capsys.readouterr().err) is (old != new)
 
 
 def test_kivezetett_antigravity_modell_ha_nem_listazhato_utodra_valt(defaults):
-    assert _model("review", "antigravity", "gemini-3.1-pro-high") == "gemini-3.8-flash-high"
+    assert _model("review", "antigravity", "gemini-3.1-pro-high") == "gemini-4-hydrogen-high"
     # utótag nélküli régi név: a beállított effortot kapja, nincs rejtett alapérték
     defaults.setenv("SUBTR_REVIEW_MODEL", "gemini-3.1-pro")
     defaults.setenv("SUBTR_REVIEW_EFFORT", "low")
-    assert config.resolve_settings("review").model == "gemini-3.8-flash-low"
-    assert config.replace_deprecated("antigravity", "gemini-3.1-pro") == "gemini-3.8-flash"
+    assert config.resolve_settings("review").model == "gemini-4-hydrogen-low"
+    assert config.replace_deprecated("antigravity", "gemini-3.1-pro") == "gemini-4-hydrogen"
+    assert config.replace_deprecated("antigravity", "gemini-3.8-flash") == "gemini-4-hydrogen"
 
 
 def test_enterprise_eleresnel_a_modell_marad(defaults, capsys):
     # Enterprise-előfizetés: a 3.1 Pro az `agy models` listájában van → nem cseréljük
     defaults.setattr(config, "antigravity_available_models",
-                     lambda: {"gemini-3.1-pro-high", "gemini-3.8-flash-high"})
+                     lambda: {"gemini-3.1-pro-high", "gemini-3.8-flash-high", "gemini-4-hydrogen-high"})
     assert _model("review", "antigravity", "gemini-3.1-pro-high") == "gemini-3.1-pro-high"
     assert "Enterprise" not in capsys.readouterr().err
 

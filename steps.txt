@@ -212,7 +212,7 @@ py subtr.py merge "blocks\Sorozat - S01E01.eng" "output\Sorozat - S01E01.hun.srt
 py subtr.py verify "input\Sorozat - S01E01.eng.srt" "output\Sorozat - S01E01.hun.srt"
 
 # 5. Stilisztikai review — a --provider választja ki a lektort; nélküle a .env
-#    SUBTR_REVIEW_PROVIDER sora dönt (alapérték: antigravity, gemini-3.8-flash,
+#    SUBTR_REVIEW_PROVIDER sora dönt (alapérték: antigravity, gemini-4-hydrogen,
 #    high effort — Gemini előfizetésből, GEMINI_API_KEY és napi API-kvóta nélkül)
 py subtr.py review "output\Sorozat - S01E01.hun.srt"
 # Ha megtalálja a forrásnyelvi SRT-t (input\Sorozat - S01E01.eng.srt), automatikusan

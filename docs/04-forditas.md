@@ -234,7 +234,7 @@ python subtr.py translate "blocks\eng" --provider grok --model grok-4.6
 
 ### Antigravity fordító (`subtr.py translate --provider antigravity`) — alternatíva
 ```powershell
-# Modell: SUBTR_ANTIGRAVITY_MODEL + _EFFORT (defaults.env: gemini-3.8-flash + high). Előfeltétel: `agy` a PATH-on, bejelentkezve.
+# Modell: SUBTR_ANTIGRAVITY_MODEL + _EFFORT (defaults.env: gemini-4-hydrogen + high). Előfeltétel: `agy` a PATH-on, bejelentkezve.
 # A Gemini-modelleket az előfizetés adja — nincs GEMINI_API_KEY és napi API-kvóta.
 python subtr.py translate "blocks\eng" --provider antigravity --agents 3
 
@@ -252,15 +252,20 @@ python subtr.py translate "blocks\eng" --provider antigravity --model claude-opu
 > ([antigravity.google/docs/models](https://antigravity.google/docs/models/)) szerint
 > csak Enterprise-előfizetésben érhető el — azóta a review defaultja is a
 > `gemini-3.8-flash-high` (a mérésen ugyanannyi valódi hibát talált, mint a Pro).
-> Ha a `--model` vagy a `.env` ilyen nevet ad, a pipeline az `agy models` listájából
-> ellenőrzi: ha nálad elérhető (Enterprise), azt használja; ha nem, figyelmeztet, és a
-> `gemini-3.8-flash` azonos effortú változatát hívja. (Ez csak az Antigravity-ágra
-> vonatkozik: a Gemini API-n a 3.6 Flash elérhető, lásd `python subtr.py models`.)
+> **2026-12-01 óta** a `gemini-3.8-flash` is csak Enterprise-ban érhető el (Ultra
+> előfizetésben sincs) — azóta az Antigravity-ág defaultja (fordítás és review) a
+> `gemini-4-hydrogen-high`, amely minden előfizetésben elérhető (a Gemini 4 Neon és
+> Carbon Pro / Ultra előfizetéssel választható, pl. `--model gemini-4-neon-high`).
+> A Hydrogent erre a feladatra még nem mértük.
+> Ha a `--model` vagy a `.env` ilyen régi nevet ad (3.1 Pro, 3.6 / 3.7 / 3.8 Flash), a
+> pipeline az `agy models` listájából ellenőrzi: ha nálad elérhető (Enterprise), azt
+> használja; ha nem, figyelmeztet, és a `gemini-4-hydrogen` azonos effortú változatát hívja. (Ez csak az Antigravity-ágra
+> vonatkozik: a Gemini API-n a 3.8 és a 3.6 Flash elérhető, lásd `python subtr.py models`.)
 > Az effort az Antigravity-ágon a modellnév utótagja (`-low` / `-medium` / `-high`): a
 > pipeline a `SUBTR_…_MODEL` és a `SUBTR_…_EFFORT` sorból fűzi össze, de a modellnévbe
 > írt utótag is érvényes.
-> A lista szerint a `gpt-oss-120b-medium` **2026. november 2-án** kikerül; a Gemini 4
-> Argon csak Ultra / Enterprise előfizetéssel érhető el (a CLI-ből is) — hogy nálad mi
+> A `gpt-oss-120b-medium` **2026. november 2-án** kikerült; a Gemini 4
+> Argon (2026-12 szerint) csak Enterprise-előfizetéssel érhető el — hogy nálad mi
 > választható, azt mindig az `agy models` mutatja.
 > Egyetlen rész — kis minta; független, magyar nyelvű fordítási benchmark ezekre
 > a modellekre nem volt elérhető.

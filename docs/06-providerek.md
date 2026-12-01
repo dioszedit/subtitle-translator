@@ -23,7 +23,7 @@ A `<FUNKCIÓ>` a `TRANSLATE`, `REVIEW`, `GLOSSARY` vagy `REGISTER`.
 | Funkció | Provider | Modell | Effort |
 |---|---|---|---|
 | `translate` | claude | sonnet | – |
-| `review` | antigravity | gemini-3.8-flash | high |
+| `review` | antigravity | gemini-4-hydrogen | high |
 | `glossary` | claude | a CLI sajátja | – |
 | `register` | gemini | gemini-3.8-flash | – |
 
@@ -44,7 +44,7 @@ alapértékeknél. Néhány szabály:
   alapértelmezésével fut (a Gemini API-nál a modell kötelező); üres effortnál nem megy
   át szint. Így kapcsolható ki például a review `high` effortja: `SUBTR_REVIEW_EFFORT=`.
 - **Az effort** a Claude-ágon a CLI `--effort` kapcsolója, az Antigravity-ágon a
-  modellnév utótagja (`gemini-3.8-flash` + `high` → `gemini-3.8-flash-high`; itt csak
+  modellnév utótagja (`gemini-4-hydrogen` + `high` → `gemini-4-hydrogen-high`; itt csak
   `low` / `medium` / `high`). A Gemini API, a Codex és a Grok ágán nincs hatása: a
   parancs figyelmeztet, és kihagyja.
 - **Nincs néma visszaesés.** Ismeretlen provider, elgépelt effort vagy a Gemini-ágon

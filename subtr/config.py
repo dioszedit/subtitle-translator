@@ -53,16 +53,19 @@ def api_key(name: str = "GEMINI_API_KEY") -> str:
 # a modellnévhez kötött, és a régi név bármikor megszűnhet.
 
 
-# Az Antigravity CLI (`agy models`) kínálatából 2026-10-13-án kikerült Gemini-modellek → utód.
-# Nem szűntek meg: a hivatalos modell-lista (antigravity.google/docs/models) szerint
-# azóta CSAK Enterprise-előfizetésben érhetők el. Ezért csak akkor cseréljük őket,
+# Az Antigravity CLI (`agy models`) kínálatából kikerült Gemini-modellek → utód.
+# A 3.1 Pro és a 3.6 / 3.7 Flash 2026-10-13-án, a 3.8 Flash 2026-12-01-én tűnt el
+# (Ultra-előfizetésből is). Nem szűntek meg: a hivatalos modell-lista
+# (antigravity.google/docs/models) szerint CSAK Enterprise-előfizetésben érhetők el.
+# Utódjuk a Gemini 4 Hydrogen, amely minden előfizetésben elérhető. Ezért csak akkor cseréljük őket,
 # ha a felhasználó `agy models` listájában tényleg nincsenek benne — az agy NEM
 # irányít át, a régi névvel a hívás hibával leállna.
 # Az effort-utótag (-high/-medium/-low) megmarad, ha az utódnak is van ilyen.
 DEPRECATED_ANTIGRAVITY_MODELS = {
-    "gemini-3.1-pro": ("gemini-3.8-flash", "2026-10-13"),
-    "gemini-3.6-flash": ("gemini-3.8-flash", "2026-10-13"),
-    "gemini-3.7-flash": ("gemini-3.8-flash", "2026-10-13"),
+    "gemini-3.1-pro": ("gemini-4-hydrogen", "2026-10-13"),
+    "gemini-3.6-flash": ("gemini-4-hydrogen", "2026-10-13"),
+    "gemini-3.7-flash": ("gemini-4-hydrogen", "2026-10-13"),
+    "gemini-3.8-flash": ("gemini-4-hydrogen", "2026-12-01"),
 }
 
 _AGY_MODELS_CACHE = {}

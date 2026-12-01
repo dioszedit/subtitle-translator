@@ -671,6 +671,15 @@
       "status": null,
       "tpm": 250000
     },
+    "gemini-4-neon": {
+      "category": "Text-out models",
+      "label": "Gemini 4 Neon",
+      "rpd": 0,
+      "rpm": 0,
+      "shut_down": false,
+      "status": null,
+      "tpm": 0
+    },
     "gemini-decision-1": {
       "category": "Decisions API",
       "label": "Gemini Decision 1",
@@ -743,6 +752,15 @@
       "status": null,
       "tpm": 16000
     },
+    "genie-4": {
+      "category": "Multi-modal generative models",
+      "label": "Genie 4",
+      "rpd": 0,
+      "rpm": 0,
+      "shut_down": false,
+      "status": "New",
+      "tpm": 0
+    },
     "lyria-3-clip-preview": {
       "category": "Multi-modal generative models",
       "label": "Lyria 3 Clip",
@@ -763,9 +781,9 @@
     }
   },
   "sources": {
-    "deprecations": "https://aistudio.google.com/docs/deprecations (2026-11-15)",
-    "limits": "https://aistudio.google.com/rate-limit (2026-11-15)",
-    "names": "https://aistudio.google.com/docs/models (2026-11-15)"
+    "deprecations": "https://aistudio.google.com/docs/deprecations (2026-12-01)",
+    "limits": "https://aistudio.google.com/rate-limit (2026-12-01)",
+    "names": "https://aistudio.google.com/docs/models (2026-12-01)"
   },
   "tier": "Free tier",
   "unmatched_labels": [
@@ -774,9 +792,9 @@
     "Gemini 2 Flash Lite",
     "Computer Use Preview",
     "Gemini Embedding 1",
-    "Gemini 2.5 Flash Native Audio Dialog",
+    "Gemini 3.5 Transcribe Live",
     "Gemini 3 Flash Live",
-    "Gemini 3.5 Transcribe Live"
+    "Gemini 2.5 Flash Native Audio Dialog"
   ],
-  "updated": "2026-11-15"
+  "updated": "2026-12-01"
 }
