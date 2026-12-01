@@ -150,7 +150,7 @@
     {
       "en": "General",
       "hu": "tábornok",
-      "context": "katonai rang; név + tábornok: „Li tábornok”. 2 sorozat egyezik; Csongor: Vízparti történet."
+      "context": "katonai rang; név + tábornok: „Li tábornok”. 2 sorozat egyezik; Csongor: Vízparti történet. A „General Store” cégtábla nem ez: „vegyeskereskedés”."
     },
     {
       "en": "Commander",
@@ -254,6 +254,26 @@
       "en": "jade pendant",
       "hu": "jádemedál",
       "context": "玉佩 — sosem jádefüggő; magical pendant = varázsmedál"
+    },
+    {
+      "en": "Double happiness",
+      "hu": "Kettős boldogság",
+      "context": "囍, esküvői dísz és tábla. 1 sorozat."
+    },
+    {
+      "en": "General Store",
+      "hu": "vegyeskereskedés",
+      "context": "雜貨鋪 cégtáblán; NEM a „General” (tábornok) rang. Névvel: „X Vegyeskereskedés”. 1 sorozat."
+    },
+    {
+      "en": "New Year's Eve",
+      "hu": "a holdújév előestéje",
+      "context": "除夕, a holdújév előtti este; a „Chinese New Year's Eve” rövid alakja. Xianxiában a zh-xianxia „óév estéje” érvényes. 1 sorozat."
+    },
+    {
+      "en": "Heaven",
+      "hu": "Ég",
+      "context": "天, a sors és igazságosztó ég; nagybetűvel, ha személyként szólítják. 1 sorozat."
     }
   ],
   "phrases": [
@@ -281,6 +301,11 @@
       "en": "soulmate",
       "hu": "lelki társ",
       "context": "az ideális (szerelmi) társ; NE „lélektárs”. Döntés (2026-10)."
+    },
+    {
+      "en": "Bottoms up!",
+      "hu": "Fenékig!",
+      "context": "koccintáskor (乾杯). 1 sorozat."
     }
   ]
 }

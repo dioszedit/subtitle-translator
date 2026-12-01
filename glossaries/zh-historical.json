@@ -201,6 +201,26 @@
       "en": "Marchioness",
       "hu": "márkiné",
       "context": "a márki felesége (侯夫人). Döntés (2026-10): a Marquis = márki párja."
+    },
+    {
+      "en": "matriarch",
+      "hu": "nagyasszony",
+      "context": "a nagy ház legidősebb asszonya, a család feje (老太君/老祖宗); névvel: „X nagyasszony”. 1 sorozat."
+    },
+    {
+      "en": "lady of the house",
+      "hu": "a ház úrnője",
+      "context": "a háztartást vezető főfeleség (主母). 1 sorozat."
+    },
+    {
+      "en": "Vice Minister",
+      "hu": "miniszterhelyettes",
+      "context": "侍郎; névvel a név után: „Huang miniszterhelyettes”. A „Minister” = „miniszter” mintájára. 1 sorozat."
+    },
+    {
+      "en": "top scholar",
+      "hu": "első helyezett",
+      "context": "狀元(郎), a palotavizsga első helyezettje; éljenzésben „Éljen az első helyezett!”. 1 sorozat."
     }
   ],
   "place_names": [],
@@ -384,6 +404,61 @@
       "en": "ancestral temple",
       "hu": "ősök temploma",
       "context": "1 sorozat."
+    },
+    {
+      "en": "principal wife",
+      "hu": "főfeleség",
+      "context": "正妻/正室, ellentéte az ágyas (concubine). 1 sorozat."
+    },
+    {
+      "en": "concubine's son",
+      "hu": "ágyas fia",
+      "context": "庶子 (törvénytelen ágból született fiú). 1 sorozat."
+    },
+    {
+      "en": "imperial exams",
+      "hu": "császári vizsga",
+      "context": "科舉, a hivatalnoki vizsgarendszer; a magyarban egyes számú alak. 1 sorozat."
+    },
+    {
+      "en": "palace exam",
+      "hu": "palotavizsga",
+      "context": "殿試, a vizsgarendszer utolsó, udvari fordulója. 1 sorozat."
+    },
+    {
+      "en": "letter of recommendation",
+      "hu": "ajánlólevél",
+      "context": "保舉文書, a vizsgára bocsátás feltétele. 1 sorozat."
+    },
+    {
+      "en": "divorce letter",
+      "hu": "válólevél",
+      "context": "休書, a férj nevében kiadott elbocsátó irat; táblán nagybetűvel. 1 sorozat."
+    },
+    {
+      "en": "household rules",
+      "hu": "házi szabályok",
+      "context": "家規/規矩, egy nagy ház szabályai; nem „házirend”. 1 sorozat."
+    },
+    {
+      "en": "ancestral hall",
+      "hu": "ősszentély",
+      "context": "祠堂, a család ősi tábláinak csarnoka; névvel: „a X család ősszentélye”. 1 sorozat."
+    },
+    {
+      "en": "divination blocks",
+      "hu": "jóslókockák",
+      "context": "杯筊/聖杯, a templomi jóslás két félhold alakú fakockája. 1 sorozat."
+    },
+    {
+      "en": "grain transport",
+      "hu": "gabonaszállítás",
+      "context": "漕運, az adógabona vízi szállítása (Nagy-csatorna). 1 sorozat."
+    },
+    {
+      "en": "salt permits",
+      "hu": "sóengedélyek",
+      "context": "鹽引, állami sókereskedelmi engedély; egyes számban „sóengedély”. 1 sorozat."
     }
   ],
   "phrases": [
