@@ -272,3 +272,63 @@ def test_word_after_long_dash_is_not_a_proper_noun():
     cues = rs.parse("1\n00:00:01,000 --> 00:00:02,000\n– Gyere ide, Fang!\n")
     names = rs._proper_nouns(cues)
     assert "Gyere" not in names and "Fang" in names
+
+
+# ---- képernyőfelirat-kártya ([Helyszín]) ---------------------------------------
+def test_reflow_keeps_card_on_its_own_line_above_wrapped_text():
+    # Az igazítás a kártyát a beszéd cue-jába vonja (3 sor); a reflow nem fűzheti
+    # bele a beszéd sorába („[Hold-kúria] Egyébként,”).
+    text = "[Kék Szél Fogadó]\nAzt hittem, hogy a vonat már rég elment az állomásról,\nde még vár ránk."
+    new, flags, need_split = rs.reflow_cue(text, 42, 2, HU, True)
+    lines = new.split("\n")
+    assert lines[0] == "[Kék Szél Fogadó]"
+    assert len(lines) == 3 and all(rs.vlen(l) <= 42 for l in lines[1:])
+    assert " ".join(lines[1:]) == "Azt hittem, hogy a vonat már rég elment az állomásról, de még vár ránk."
+    assert flags == [] and need_split is False
+
+
+def test_reflow_card_cue_is_idempotent_and_moves_card_to_top():
+    ok = "[Hold-kúria]\nEgyébként elfelejtettem\nszólni a vacsoráról."
+    assert rs.reflow_cue(ok, 42, 2, HU, False) == (None, [], False)
+    # kártya a sorok között (igazításból): felülre kerül, a szöveg sorai maradnak
+    new, _, _ = rs.reflow_cue("Fang Ming!\n[A Jáde-kapun át]\nGyere.", 42, 2, HU, False)
+    assert new == "[A Jáde-kapun át]\nFang Ming!\nGyere."
+
+
+def test_reflow_leaves_card_only_cue_untouched():
+    text = "[Északi kapu] [Déli kapu] [Keleti torony]\n[Nyugati híd]\n[Piactér]"
+    assert rs.reflow_cue(text, 42, 2, HU, False) == (None, [], False)
+
+
+def test_reflow_card_with_too_long_text_flags_but_never_splits():
+    text = "[Rendelet]\n" + "Holnap reggel mindenki gyűljön össze a főtéren " * 3
+    new, flags, need_split = rs.reflow_cue(text, 42, 2, HU, True)
+    assert new is None and flags == ["too-long-for-2-lines"] and need_split is False
+
+
+def test_inline_bracket_is_not_a_card_line():
+    assert rs.is_card_line("[Kikötő] [Keleti gát]")
+    assert rs.is_card_line("<i>[Levél]</i>")
+    assert not rs.is_card_line("[Anna] Igen.")
+    assert not rs.is_card_line("Hadd... [sóhajt]")
+
+
+def test_merge_never_joins_card_cue():
+    assert rs._join_texts("[Hold-kúria]", "Egyébként,", 42, 2, HU) is None
+    assert rs._join_texts("[Hold-kúria]\nEgyébként,", "elfelejtettem", 42, 2, HU) is None
+
+
+def test_report_does_not_count_card_line_as_extra_line():
+    cues = rs.parse("1\n00:00:01,000 --> 00:00:05,000\n[Hold-kúria]\nEgyébként elfelejtettem\nszólni a vacsoráról.\n")
+    assert rs.cue_metrics(cues, 0)["nlines"] == 2
+
+
+def test_reflow_does_not_move_card_carrying_cue_closing_tag():
+    # „[Hely]</i>” a dőlt cue végén: felülre téve a </i> a <i> elé kerülne.
+    text = "<i>Ez egy elég hosszú belső hang szöveg, ami\n[Hely]</i>"
+    assert rs.reflow_cue(text, 42, 2, HU, True) == (None, ["card-tag-order"], False)
+    # ha a kártya már felül áll a nyitó taggel, a sorrend nem változik: tördelhető
+    new, flags, _ = rs.reflow_cue(
+        "<i>[Hely]\nEz egy elég hosszú belső hang szöveg, ami folytatódik még\negy kicsit.</i>",
+        42, 2, HU, True)
+    assert new.split("\n")[0] == "<i>[Hely]" and new.endswith("</i>") and flags == []

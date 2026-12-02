@@ -5,8 +5,9 @@ A `subtr.py resegment merge` kimenetét (`.merge.srt`) javítja **helyben**, a
 
 ## Mit csinál
 
-1. **Kártya-visszabontás.** A merge két rövid cue-t akkor is egybe von, ha az
-   egyik szögletes zárójeles képernyőfelirat. A címkártya (`[Magyar cím]` /
+1. **Kártya-visszabontás.** A merge régebben két rövid cue-t akkor is egybe vont, ha az
+   egyik szögletes zárójeles képernyőfelirat (ma már nem von össze kártyás cue-t, és a
+   reflow is külön sorban tartja a kártyát — ez a lépés a régi kimenetekhez maradt). A címkártya (`[Magyar cím]` /
    `[Eredeti cím]`) így a `[N. rész]` kártyával kerül egy cue-ba, és a
    sortörés a zárójelpárok közepére esik (`[Her` / `Willing Subject] [1. rész]`),
    ami sérti a TRANSLATION.md *Címkártya* szabályát. Egy névtábla is a következő

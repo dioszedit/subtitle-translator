@@ -119,6 +119,26 @@ def is_dialogue(lines):
     long_dash = [bool(LONG_DASH_RE.match(l)) for l in lines]
     return bool(lines) and (long_dash[0] or sum(long_dash) >= 2)
 
+# Teljes sorként álló képernyőfelirat-kártya ([Helyszín], [Név, rang], akár
+# több egy sorban: [Kikötő] [Keleti gát]); formázó tag előtte/utána lehet.
+CARD_LINE_RE = re.compile(
+    r'^' + _LEAD_FMT + r'\[[^\[\]]*\](?:\s*\[[^\[\]]*\])*(?:\s*</[^>]+>)*\s*$')
+
+def is_card_line(line):
+    return bool(CARD_LINE_RE.match(line))
+
+def _tags_balanced(line):
+    """A sor HTML-tagjei (<i>, <b> …) a soron belül párosak-e."""
+    depth = {}
+    for close, name in re.findall(r'<(/?)([a-zA-Z]+)[^>]*>', line):
+        depth[name] = depth.get(name, 0) + (-1 if close else 1)
+    return all(v == 0 for v in depth.values())
+
+def split_cards(lines):
+    """(kártyasorok, többi sor) — a kártya sorrendje megmarad."""
+    return ([l for l in lines if is_card_line(l)],
+            [l for l in lines if not is_card_line(l)])
+
 def fix_dialogue_dash(text):
     """A sor eleji párbeszéd-gondolatjel után mindig egy szóköz: „-Gyere!” → „- Gyere!”.
     A gondolatjel fajtája (-, –, —) és a formázó tagek maradnak. Idempotens."""
@@ -199,8 +219,24 @@ def wrap2(text, max_chars, lang):
 
 def reflow_cue(text, max_chars, max_lines, lang, allow_split):
     """Visszatér: (új_szöveg_vagy_None, flag_lista, szükséges_e_split).
-    None új_szöveg => nem kellett változtatni."""
+    None új_szöveg => nem kellett változtatni.
+    A teljes soros [kártya] nem kerül a beszéd sorába: külön sorban, felül marad,
+    és nem számít bele a max_lines-ba; csak a többi szöveg tördelődik."""
     lines = text.split('\n')
+    cards, body = split_cards(lines)
+    if cards and body and lines[:len(cards)] != cards and \
+            not all(_tags_balanced(l) for l in cards):
+        # a kártyasor a cue nyitó/záró tagjét hordozza (pl. „[Hely]</i>” a dőlt cue
+        # végén): felülre téve a tagek sorrendje felborulna -> érintetlen, flag
+        return None, ["card-tag-order"], False
+    if cards and body:
+        new, flags, need_split = reflow_cue('\n'.join(body), max_chars, max_lines,
+                                            lang, allow_split)
+        out = '\n'.join(cards + (new if new is not None else '\n'.join(body)).split('\n'))
+        # kártyás cue-t nem bontunk időben (a kártya egy darabba kerülne a szöveggel)
+        return (None if out == text else out), flags, False
+    if cards:
+        return None, [], False                      # csupa kártya: érintetlen
     ok = len(lines) <= max_lines and all(vlen(l) <= max_chars for l in lines)
     if ok:
         return None, [], False                      # már megfelelő -> érintetlen (idempotens)
@@ -289,6 +325,8 @@ def _join_texts(a, b, max_chars, max_lines, lang):
     la, lb = a.split('\n'), b.split('\n')
     if is_dialogue(la) or is_dialogue(lb):
         return None
+    if any(is_card_line(l) for l in la + lb):
+        return None                      # képernyőfelirat-kártya: külön marad
     flat_a, flat_b = ' '.join(x.strip() for x in la), ' '.join(x.strip() for x in lb)
     pa, ia, sa = _strip_outer_tag(flat_a)
     pb, ib, sb = _strip_outer_tag(flat_b)
@@ -393,7 +431,7 @@ def cue_metrics(cues, i):
     return {
         'chars': chars, 'dur': dur,
         'cps': (chars / dur) if dur > 0 else 0.0,
-        'nlines': len(lines),
+        'nlines': len([l for l in lines if not is_card_line(l)]),   # kártyasor nem számít
         'maxline': max((vlen(l) for l in lines), default=0),
         'gap': gap,
     }

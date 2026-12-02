@@ -44,6 +44,8 @@ A regisztert kézzel írod. Ha első változatot szeretnél a forrásfeliratból
 1. Csak a szöveget fordítsd a forrásnyelvről természetes, beszélt magyarra; ne tükörfordíts.
 2. A sorszám és időbélyeg 1:1 maradjon. A Python pipeline ezt szerkezetileg védi.
 3. Őrizd meg a HTML tageket (`<i>`, `</i>`, `<b>`, `</b>`), a kötőjeles párbeszédet, a `♫` jelet és a sortöréseket, amikor a szöveg megkívánja.
+   - **Dalszöveg** (betétdal, fő- és záródal, éneklés): mindig hangjeggyel, mindkét oldalon szóközzel: `♫ Szöveg ♫`. Dőlt betűt dalra ne használj (akkor sem, ha a forrás dőlt). Több soros feliratnál a nyitó `♫` az első sor elejére, a záró az utolsó sor végére kerül. Képi kártya (`[Helyszín]`) a `♫` elé kerül, nem a hangjegyek közé: `[Csendes fogadó]` / `♫ Az út hazafelé vezet ♫`. Ha egy feliratban dal és párbeszéd keveredik, csak a dalrész kap hangjegyet.
+   - **Dal és beszéd ütközése:** a beszéd elsőbbséget élvez. Az a dalsor, amely időben átfed egy beszédsorral, törlendő; a vegyes feliratból a dalrész kikerül. Ha beszéd szakítja meg a dalt (és a dal utána folytatódik), a megszakítás előtti utolsó dalsor végére három pont kerül a záró hangjegy elé: `♫ Szól a dal a szélben... ♫` (a záró vessző/pont helyére; `?`/`!` után nem).
 4. A szögletes zárójeles szöveg kezelése **a forrásfelirat típusától függ**. Karakternevet ne fordíts le.
    - **Nem SDH forrás** (nincs benne beszélőcímke és hangjegyzet): a `[...]` a képen látható szöveget jelöli — helyszín, névtábla, felirat, hír, SMS/chatüzenet, levél, fejezetcím stb. Ezeket **fordítsd le, és tartsd meg zárójelben**: `[Seoul, 2019]` → `[Szöul, 2019]`, `[Mom: Where are you?]` → `[Anya: Hol vagy?]`.
    - **SDH/CC forrás** (vannak benne `[Név]`/`NÉV:` címkék, `[sighs]`, `(door opens)` jellegű jegyzetek): a beszélőcímkéket és hangjegyzeteket **fordításkor is fordítsd le, és mindig szögletes zárójelben add vissza** — `[Anna] Yes.` → `[Anna] Igen.`, `Let me... [sighs]` → `Hadd... [sóhajt]`, `(door opens)` → `[nyílik az ajtó]`, `NARRATOR: That night…` → `[narrátor] Aznap éjjel…`. Ezek kontextust adnak a review-nak is (ki beszél, kihez, milyen hangon), és a végén **egy lépésben kerülnek ki** a kész fájlból (`steps.txt` 6/b: `postclean_srt.py`). Ezért mindig maradjanak zárójelben: a zárójel nélküli címke bent ragadna a végleges feliratban. Az SDH-forrás képi feliratai jellemzően zárójel nélkül, csupa nagybetűvel állnak (`ANNA'S DIARY`); ezeket a szokásos módon fordítsd, zárójel nélkül.
@@ -158,6 +160,8 @@ Példa (a magyar cím a `Hungarian title` mezőből jön, az eredeti a forrásk�
 Ez csak a **sorozatcím** kártyájára vonatkozik. Minden más szögletes zárójeles kártya
 (helyszín, névtábla, fejezetcím, felirat a képen) marad egy zárójelpár, és a 4. szabály
 szerint lefordítandó: `[Jade Peak]` → `[Jáde-csúcs]`, nem kétsoros.
+
+Ha egy feliratban kártya és beszéd (vagy dal) együtt áll, a kártya **mindig külön sorban, felül** van, a beszéd alatta a szokásos tördeléssel: `[Hold-kúria]` / `Egyébként elfelejtettem` / `szólni a vacsoráról.` — soha nem `[Hold-kúria] Egyébként,` egy sorban.
 
 ### Gyakori hibák
 

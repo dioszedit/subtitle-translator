@@ -57,6 +57,14 @@ Paraméterek (alapérték): `--max-chars 42`, `--max-lines 2`, `--target-cps 17`
   belsejében álló kötőjelet nem érint). A szóköz nélküli `-Gyere!` sort is
   párbeszédnek ismeri fel, így két szereplő sorát nem vonja egy mondatba.
   Amit ≤`max-lines` sorba nem lehet betördelni, azt **flag-eli** (nem rontja el).
+  A teljes sorként álló képernyőfelirat-kártyát (`[Hold-kúria]`, `[Kikötő] [Keleti gát]`)
+  nem fűzi a beszéd sorába: a kártya külön sorban, felül marad, nem számít bele a
+  `max-lines`-ba, és csak a többi szöveg tördelődik (`[Hold-kúria]` / `Egyébként elfelejtettem` /
+  `szólni a vacsoráról.`). Az igazítás gyakran a beszéd cue-jába vonja a kártyát;
+  korábban ebből lett a hibás `[Hold-kúria] Egyébként,` sor. A csupa kártyás cue érintetlen,
+  kártyás cue-t a `--split` nem bont, és a merge sem von össze mással. Ha a felülre
+  viendő kártyasor a cue nyitó/záró tagjét hordozza (`[Hely]</i>` egy dőlt cue végén),
+  a cue érintetlen marad, `card-tag-order` flaggel (a tagek sorrendje felborulna).
 - **--split** (opcionális) — a flag-elt, egyszereplős, túl hosszú cue-kat több
   egymást követő cue-ra bontja, az időt a karakterszámmal arányosan osztva
   (`min-dur`/`min-gap` védelemmel; ha az idő ehhez kevés, a cue-t inkább
