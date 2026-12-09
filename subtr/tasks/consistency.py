@@ -360,15 +360,48 @@ def match_recap(prev_src: list[dict], next_src: list[dict]):
     return best
 
 
-def _hun_span(hun: list[dict], start: float, end: float) -> list[dict]:
-    """A magyar cue-k, amelyek idejük legalább felében a szakaszba esnek."""
+def _hun_words(c: dict) -> list[str]:
+    return norm_key(without_captions("\n".join(c["lines"]))).split()
+
+
+def _hun_span(hun: list[dict], start: float, end: float) -> list[int]:
+    """A magyar cue-k indexei, amelyek idejük legalább felében a szakaszba esnek."""
     out = []
-    for c in hun:
+    for i, c in enumerate(hun):
         dur = c["end"] - c["start"]
         ov = min(c["end"], end) - max(c["start"], start)
-        if dur > 0 and ov / dur >= 0.5 and without_captions("\n".join(c["lines"])):
-            out.append(c)
+        if dur > 0 and ov / dur >= 0.5 and _hun_words(c):
+            out.append(i)
     return out
+
+
+RECAP_WIDEN = 2          # a szakaszhatár ennyi szöveges cue-val tolódhat el
+
+
+def _widened(hun: list[dict], idx: list[int]) -> list[str]:
+    """A szakasz szavai, mindkét oldalon RECAP_WIDEN szöveges szomszéd cue-val."""
+    lo, hi = idx[0], idx[-1]
+    for _ in range(RECAP_WIDEN):
+        lo -= 1
+        while lo >= 0 and not _hun_words(hun[lo]):
+            lo -= 1
+        hi += 1
+        while hi < len(hun) and not _hun_words(hun[hi]):
+            hi += 1
+    return [w for i in range(max(lo, 0), min(hi, len(hun) - 1) + 1) for w in _hun_words(hun[i])]
+
+
+def _contains(seq: list[str], sub: list[str]) -> bool:
+    n = len(sub)
+    return any(seq[i:i + n] == sub for i in range(len(seq) - n + 1))
+
+
+def _same_scene_text(prev_hun, pi, next_hun, ni) -> bool:
+    """A két szakasz szövege egyezik — a szakaszhatár egy-egy cue-nyi eltolódása
+    (az egyik oldalon a jelenet egy sorral tovább tart) nem számít eltérésnek."""
+    a = [w for i in pi for w in _hun_words(prev_hun[i])]
+    b = [w for i in ni for w in _hun_words(next_hun[i])]
+    return _contains(_widened(next_hun, ni), a) and _contains(_widened(prev_hun, pi), b)
 
 
 def find_recaps(episodes: list[dict]) -> list[dict]:
@@ -386,15 +419,13 @@ def find_recaps(episodes: list[dict]) -> list[dict]:
         if not hit:
             continue
         (pa, pb), (na, nb), matched = hit
-        prev_hun = _hun_span(parse_timed(prev["hun_path"]), prev_src[pa]["start"], prev_src[pb]["end"])
-        next_hun = _hun_span(parse_timed(nxt["hun_path"]), next_src[na]["start"], next_src[nb]["end"])
-        if not prev_hun or not next_hun:
-            continue
-        text = lambda cues: norm_key(" ".join(without_captions("\n".join(c["lines"])) for c in cues))
-        if text(prev_hun) == text(next_hun):
+        prev_hun, next_hun = parse_timed(prev["hun_path"]), parse_timed(nxt["hun_path"])
+        pi = _hun_span(prev_hun, prev_src[pa]["start"], prev_src[pb]["end"])
+        ni = _hun_span(next_hun, next_src[na]["start"], next_src[nb]["end"])
+        if not pi or not ni or _same_scene_text(prev_hun, pi, next_hun, ni):
             continue
         found.append({"prev": prev["episode"], "next": nxt["episode"], "matched": matched,
-                      "prev_cues": prev_hun, "next_cues": next_hun})
+                      "prev_cues": [prev_hun[i] for i in pi], "next_cues": [next_hun[i] for i in ni]})
     return found
 
 

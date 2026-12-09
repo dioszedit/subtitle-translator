@@ -366,3 +366,24 @@ def test_unrelated_endings_do_not_match():
     nxt = [{"start": i, "end": i + 1, "lines": [t]} for i, t in enumerate(
         ["Thank you, Your Highness.", "The rain has stopped.", "Let us go home."])]
     assert cons.match_recap(prev, nxt) is None
+
+
+def test_recap_difference_at_the_edge_is_reported(tmp_path, capsys):
+    root = _recap_series(tmp_path, ["Viszlát.", "Xie asszony. Ha megbízik bennem,", "adja ide nekem.",
+                                    "Ígérem, Őfelsége elé tárom,",
+                                    "a legkisebb késlekedés nélkül."])
+    cons.run([str(root)])
+    assert "eleje eltér: 1" in capsys.readouterr().out
+
+
+def test_recap_boundary_shift_is_not_a_difference():
+    """Az előző rész egy sorral tovább tart (#3), a következő egy sorral korábban
+    kezdi (#0): a szakaszhatár eltolódása nem eltérés."""
+    cue = lambda t: {"lines": [t]}
+    prev = [cue("Viszlát."), cue("Ha Rong dajkát átadják,"), cue("nem marad bizonyíték."),
+            cue("Te pedig fényt derítesz az igazságra.")]
+    nxt = [cue("Ha Rong dajkát"), cue("átadják,"), cue("nem marad bizonyíték."),
+           cue("Te pedig fényt derítesz az igazságra."), cue("Félre!")]
+    assert cons._same_scene_text(prev, [1, 2], nxt, [1, 2, 3])
+    nxt[2] = cue("nem marad semmi bizonyíték.")
+    assert not cons._same_scene_text(prev, [1, 2], nxt, [1, 2, 3])
