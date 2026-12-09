@@ -321,8 +321,8 @@ NEXT_HUN = ["[3. rész]", "Xie asszony. Ha megbízik bennem,", "adja ide nekem."
             "Valami egészen új történik."]
 
 
-def _recap_series(tmp_path, prev_hun, next_ep="E03"):
-    for ep, src, hun in (("E02", PREV_SRC, prev_hun), (next_ep, NEXT_SRC, NEXT_HUN)):
+def _recap_series(tmp_path, prev_hun, next_ep="E03", prev_ep="E02"):
+    for ep, src, hun in ((prev_ep, PREV_SRC, prev_hun), (next_ep, NEXT_SRC, NEXT_HUN)):
         name = f"Sorozat - S01{ep}"
         _write(tmp_path / "input" / f"{name}.eng.srt", src)
         _write(tmp_path / "output" / f"{name}.hun.srt",
@@ -387,3 +387,69 @@ def test_recap_boundary_shift_is_not_a_difference():
     assert cons._same_scene_text(prev, [1, 2], nxt, [1, 2, 3])
     nxt[2] = cue("nem marad semmi bizonyíték.")
     assert not cons._same_scene_text(prev, [1, 2], nxt, [1, 2, 3])
+
+
+def test_recap_marks_the_differing_cues(tmp_path, capsys):
+    root = _recap_series(tmp_path, ["Viszlát.", "Xie asszony. Ha megbízik bennem,", "adja át nekem.",
+                                    "Ígérem, Őfelsége elé tárom,", "a legcsekélyebb késlekedés nélkül."])
+    cons.run([str(root)])
+    out = capsys.readouterr().out
+    assert "≠ #3     adja át nekem." in out and "≠ #3     adja ide nekem." in out
+    assert "  #2     Xie asszony. Ha megbízik bennem," in out    # azonos sor: nincs jelölve
+
+
+def test_recap_order_follows_episode_numbers(tmp_path, capsys):
+    """S01E9 → S01E10: a fájlnév szerinti rendezés (E10 < E9) nem töri meg a párt."""
+    root = _recap_series(tmp_path, ["Viszlát.", "más", "szöveg", "egészen", "más"],
+                         prev_ep="E9", next_ep="E10")
+    cons.run([str(root)])
+    assert "S01E9 #2–5  ↔  S01E10 #2–5" in capsys.readouterr().out
+
+
+def _cues(texts, start=0):
+    return [{"start": start + i, "end": start + i + 1, "lines": [t]} for i, t in enumerate(texts)]
+
+
+RECAP_A = ["Mrs. Xie, if you trust me,", "hand it over to me.",
+           "I assure you I'll present it to His Majesty", "without the slightest delay."]
+RECAP_B = ["Mrs. Xie. If you trust me,", "give it to me.",
+           "I promise you, I will present it to His Majesty", "without the slightest delay."]
+
+
+def test_crossing_repeated_phrase_does_not_hide_the_recap():
+    """Egy hosszabb, mindkét ablakban elhangzó mondat (előzőben elöl, következőben
+    hátul) nem szoríthatja ki a valódi ismétlést."""
+    chant = "Long live the Emperor, long live, long long live!"
+    prev = _cues([chant] + [f"filler line number {i} here" for i in range(5)] + RECAP_A)
+    nxt = _cues(RECAP_B + [f"other stuff {i} now" for i in range(5)] + [chant])
+    hit = cons.match_recap(prev, nxt)
+    assert hit["segments"] == [((6, 9), (0, 3), hit["matched"])]
+
+
+def test_abridged_recap_is_split_at_the_skipped_lines():
+    """A következő rész kihagy a jelenetből: a kihagyott sorok nem kerülnek összevetésre."""
+    prev = _cues(["Come on, hurry up!", "Place your bets now!", "Tiesha!", "Bet on Tiesha!",
+                  "Pay up, quickly!", "Wolf cub, whether I win big", "this time is up to you."])
+    nxt = _cues(["Come on, hurry up!", "Wolf cub, whether I win big", "this time is up to you.",
+                 "Something else."], start=100)
+    hit = cons.match_recap(prev, nxt)
+    assert [seg[:2] for seg in hit["segments"]] == [((0, 0), (0, 0)), ((5, 6), (1, 2))]
+
+
+def test_abridged_recap_with_same_hungarian_is_silent(tmp_path, capsys):
+    prev_src = [(10 + i, 11 + i, t) for i, t in enumerate(
+        ["Come on, hurry up!", "Place your bets now!", "Tiesha!", "Bet on Tiesha!",
+         "Pay up, quickly!", "Wolf cub, whether I win big", "this time is up to you."])]
+    next_src = [(i, i + 1, t) for i, t in enumerate(
+        ["Come on, hurry up!", "Wolf cub, whether I win big", "this time is up to you.",
+         "Something else."])]
+    prev_hun = ["Gyerünk, siess!", "Nincs több tét!", "Tiesha!", "Fogadj Tieshára!",
+                "Siess, és fizess!", "Farkaskölyök, hogy sikerül-e ezúttal", "nagyot nyernem, az rajtad múlik."]
+    next_hun = ["Gyerünk. Siess!", "Farkaskölyök, hogy sikerül-e ezúttal",
+                "nagyot nyernem, az rajtad múlik.", "Valami más."]
+    for ep, src, hun in (("E11", prev_src, prev_hun), ("E12", next_src, next_hun)):
+        _write(tmp_path / "input" / f"Sorozat - S01{ep}.eng.srt", src)
+        _write(tmp_path / "output" / f"Sorozat - S01{ep}.hun.srt",
+               [(a, b, t) for (a, b, _), t in zip(src, hun)])
+    cons.run([str(tmp_path)])
+    assert "eleje eltér: 0" in capsys.readouterr().out

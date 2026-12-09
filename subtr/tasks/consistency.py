@@ -23,7 +23,10 @@ feliratában:
    rész utolsó jelenetét, de az angol felirat más szavakkal (`hand it over to
    me` ↔ `give it to me`), így az 1. pont nem párosítja. A szomszédos részek
    (S01E02 → S01E03) forrásának vége és eleje között szó-szintű hasonlósággal
-   keresi az ismétlést, és ha a két magyar szakasz eltér, mindkettőt kiírja.
+   keresi az ismétlést (szóköz nélküli, pl. kínai forrásnál a „szó” egy
+   szóközzel határolt kifejezés). Ahol az ismétlés sorokat kihagy, ott
+   szakaszokra bont, és csak az egymásnak megfelelő szakaszokat veti össze; ha a
+   két magyar szöveg eltér, mindkettőt kiírja, az eltérő cue-kat `≠` jelöli.
 
 3. **Írásmód-változatok.** Ugyanannak a névnek több alakja él a magyar
    szövegben (Taolu / Taolú, Nagy Zen / Nagy Zhen, Hongshan / Hongsan): a
@@ -47,7 +50,6 @@ készül automatikus javaslat: ott a döntés a felhasználóé.
 """
 
 import argparse
-import difflib
 import json
 import os
 import re
@@ -304,24 +306,15 @@ def find_conflicts(occurrences: list[dict]) -> list[dict]:
     return conflicts
 
 
-# ── Rész eleji ismétlés (előző rész vége ↔ következő rész eleje) ─────────────
+# ── 2. Rész eleji ismétlés (előző rész vége ↔ következő rész eleje) ──────────
 
 RECAP_WINDOW = 60       # ennyi beszéd-cue a rész végéről / elejéről
 RECAP_MIN_WORDS = 8     # ennyi közös (legalább kétszavas blokkokban egyező) szó kell
 RECAP_MIN_DENSITY = 0.4 # a talált szakasz szavainak ekkora része egyezzen, mindkét oldalon
 RECAP_MAX_GAP = 12      # ennél (szó) nagyobb rés két egyező blokk között új szakaszt kezd
+RECAP_WIDEN = 2         # a magyar szakaszhatár ennyi szöveges cue-val tolódhat el
+RECAP_SKIP = 2          # ennyivel több kihagyott beszéd-cue az egyik oldalon: rövidített ismétlés
 EPISODE_RE = re.compile(r"S(\d+)E(\d+)", re.I)
-
-
-def _speech_words(src: list[dict], indices) -> list[tuple[str, int]]:
-    """[(szó, forrás-index)] a beszéd-cue-kból (tábla és dal nélkül)."""
-    words = []
-    for si in indices:
-        lines = src[si]["lines"]
-        if is_caption_cue(lines) or is_song_cue(lines):
-            continue
-        words.extend((w, si) for w in norm_key(BRACKET_RE.sub(" ", "\n".join(lines))).split())
-    return words
 
 
 def _speech_indices(src: list[dict]) -> list[int]:
@@ -329,35 +322,98 @@ def _speech_indices(src: list[dict]) -> list[int]:
             if not is_caption_cue(c["lines"]) and not is_song_cue(c["lines"])]
 
 
+def _speech_words(src: list[dict], indices) -> list[tuple[str, int]]:
+    """[(szó, forrás-index)] a megadott beszéd-cue-kból, a tábla-darabok nélkül.
+
+    Szóköz nélküli (kínai) forrásnál egy „szó” egy szóközzel határolt kifejezés."""
+    return [(w, si) for si in indices
+            for w in norm_key(BRACKET_RE.sub(" ", "\n".join(src[si]["lines"]))).split()]
+
+
+def _matching_blocks(a: list[str], b: list[str]) -> list[tuple[int, int, int]]:
+    """Minden legalább kétszavas, maximális (az átló mentén tovább nem nyújtható)
+    egyezés: [(i, j, hossz)], i szerint rendezve. A difflib-bel ellentétben nem
+    egyetlen sorrendtartó illesztést ad: egy keresztben fekvő, hosszabb ismétlődő
+    mondat nem szorítja ki a valódi ismétlést."""
+    starts = defaultdict(list)
+    for j in range(len(b) - 1):
+        starts[(b[j], b[j + 1])].append(j)
+    blocks = []
+    for i in range(len(a) - 1):
+        for j in starts.get((a[i], a[i + 1]), ()):
+            if i and j and a[i - 1] == b[j - 1]:
+                continue                      # egy korábban kezdődő blokk része
+            n = 2
+            while i + n < len(a) and j + n < len(b) and a[i + n] == b[j + n]:
+                n += 1
+            blocks.append((i, j, n))
+    return blocks
+
+
+def _chains(blocks: list[tuple[int, int, int]]) -> list[list[tuple[int, int, int]]]:
+    """A blokkokból mindkét oldalon sorrendtartó, legfeljebb RECAP_MAX_GAP szavas
+    résekkel összefűzött láncok, a közös szavak száma szerint csökkenő sorrendben
+    (minden blokkra a vele végződő legjobb lánc)."""
+    best = []                                 # (közös szó, előző blokk indexe)
+    for k, (i, j, n) in enumerate(blocks):
+        score, back = n, None
+        for p in range(k):
+            pi, pj, pn = blocks[p]
+            ga, gb = i - (pi + pn), j - (pj + pn)
+            if 0 <= ga <= RECAP_MAX_GAP and 0 <= gb <= RECAP_MAX_GAP and best[p][0] + n > score:
+                score, back = best[p][0] + n, p
+        best.append((score, back))
+    chains = []
+    for k in sorted(range(len(blocks)), key=lambda k: -best[k][0]):
+        chain = []
+        while k is not None:
+            chain.append(blocks[k])
+            k = best[k][1]
+        chains.append(chain[::-1])
+    return chains
+
+
+def _segments(chain, a, b, rank_a, rank_b):
+    """A lánc szakaszokra bontva ott, ahol az egyik oldal legalább RECAP_SKIP
+    beszéd-cue-val többet hagy ki (rövidített ismétlés): [((első, utolsó
+    forrás-index az előző részben), (… a következőben), közös szó)]. A más
+    szavakkal mondott vagy csak az egyik oldalon elhangzó EGY sor (pl. „Mi ez?”)
+    a szakaszban marad, így az eltérése is látszik."""
+    segs, cur = [], [chain[0]]
+    for prev, nxt in zip(chain, chain[1:]):
+        gap_a = rank_a[a[nxt[0]][1]] - rank_a[a[prev[0] + prev[2] - 1][1]] - 1
+        gap_b = rank_b[b[nxt[1]][1]] - rank_b[b[prev[1] + prev[2] - 1][1]] - 1
+        if abs(max(gap_a, 0) - max(gap_b, 0)) >= RECAP_SKIP:
+            segs.append(cur)
+            cur = []
+        cur.append(nxt)
+    segs.append(cur)
+    return [((a[s[0][0]][1], a[s[-1][0] + s[-1][2] - 1][1]),
+             (b[s[0][1]][1], b[s[-1][1] + s[-1][2] - 1][1]),
+             sum(m[2] for m in s)) for s in segs]
+
+
 def match_recap(prev_src: list[dict], next_src: list[dict]):
-    """A legerősebb ismétlődő szakasz: ((első, utolsó forrás-index az előző részben),
-    (… a következőben), közös szavak száma) — vagy None."""
-    a = _speech_words(prev_src, _speech_indices(prev_src)[-RECAP_WINDOW:])
-    b = _speech_words(next_src, _speech_indices(next_src)[:RECAP_WINDOW])
+    """A legerősebb ismétlődő szakasz az előző rész végén és a következő elején:
+    {"matched": közös szavak, "segments": [((első, utolsó forrás-index az
+    előzőben), (… a következőben), közös szó), …]} — vagy None."""
+    ia, ib = _speech_indices(prev_src)[-RECAP_WINDOW:], _speech_indices(next_src)[:RECAP_WINDOW]
+    a, b = _speech_words(prev_src, ia), _speech_words(next_src, ib)
     if not a or not b:
         return None
-    sm = difflib.SequenceMatcher(None, [w for w, _ in a], [w for w, _ in b], autojunk=False)
-    blocks = [m for m in sm.get_matching_blocks() if m.size >= 2]
-    clusters, cur = [], []
-    for m in blocks:
-        if cur and (m.a - (cur[-1].a + cur[-1].size) > RECAP_MAX_GAP
-                    or m.b - (cur[-1].b + cur[-1].size) > RECAP_MAX_GAP):
-            clusters.append(cur)
-            cur = []
-        cur.append(m)
-    if cur:
-        clusters.append(cur)
-    best = None
-    for cl in clusters:
-        matched = sum(m.size for m in cl)
-        a0, a1 = cl[0].a, cl[-1].a + cl[-1].size
-        b0, b1 = cl[0].b, cl[-1].b + cl[-1].size
-        if (matched < RECAP_MIN_WORDS or matched / (a1 - a0) < RECAP_MIN_DENSITY
-                or matched / (b1 - b0) < RECAP_MIN_DENSITY):
+    wa, wb = [w for w, _ in a], [w for w, _ in b]
+    for chain in _chains(_matching_blocks(wa, wb)):
+        matched = sum(m[2] for m in chain)
+        if matched < RECAP_MIN_WORDS:
+            break                             # a többi lánc még rövidebb
+        span_a = chain[-1][0] + chain[-1][2] - chain[0][0]
+        span_b = chain[-1][1] + chain[-1][2] - chain[0][1]
+        if matched / span_a < RECAP_MIN_DENSITY or matched / span_b < RECAP_MIN_DENSITY:
             continue
-        if not best or matched > best[2]:
-            best = ((a[a0][1], a[a1 - 1][1]), (b[b0][1], b[b1 - 1][1]), matched)
-    return best
+        rank_a = {si: r for r, si in enumerate(ia)}
+        rank_b = {si: r for r, si in enumerate(ib)}
+        return {"matched": matched, "segments": _segments(chain, a, b, rank_a, rank_b)}
+    return None
 
 
 def _hun_words(c: dict) -> list[str]:
@@ -373,9 +429,6 @@ def _hun_span(hun: list[dict], start: float, end: float) -> list[int]:
         if dur > 0 and ov / dur >= 0.5 and _hun_words(c):
             out.append(i)
     return out
-
-
-RECAP_WIDEN = 2          # a szakaszhatár ennyi szöveges cue-val tolódhat el
 
 
 def _widened(hun: list[dict], idx: list[int]) -> list[str]:
@@ -404,28 +457,39 @@ def _same_scene_text(prev_hun, pi, next_hun, ni) -> bool:
     return _contains(_widened(next_hun, ni), a) and _contains(_widened(prev_hun, pi), b)
 
 
+def _marked(hun, idx, other_hun, other_idx) -> list[dict]:
+    """A szakasz cue-i; `differs`: a cue szövege nincs meg a másik oldalon."""
+    other = _widened(other_hun, other_idx)
+    return [dict(hun[i], differs=not _contains(other, _hun_words(hun[i]))) for i in idx]
+
+
+def _episode_key(episode: str):
+    m = EPISODE_RE.search(episode)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
 def find_recaps(episodes: list[dict]) -> list[dict]:
-    """episodes: [{episode, hun_path, src_path}] a rész sorrendjében. A szomszédos
-    (azonos évad, egymást követő számú) részek ismétlődő jelenetei, ahol a magyar
-    szöveg eltér."""
+    """episodes: [{episode, hun_path, src_path}]. A szomszédos (azonos évad,
+    egymást követő számú) részek ismétlődő jeleneteinek azon szakaszai, ahol a
+    magyar szöveg eltér: [{prev, next, matched, prev_cues, next_cues}]."""
+    numbered = sorted((k, e) for e in episodes if (k := _episode_key(e["episode"])))
     found = []
-    for prev, nxt in zip(episodes, episodes[1:]):
-        mp, mn = EPISODE_RE.search(prev["episode"]), EPISODE_RE.search(nxt["episode"])
-        if not mp or not mn or int(mp.group(1)) != int(mn.group(1)) \
-                or int(mn.group(2)) != int(mp.group(2)) + 1:
+    for (kp, prev), (kn, nxt) in zip(numbered, numbered[1:]):
+        if kp[0] != kn[0] or kn[1] != kp[1] + 1:
             continue
         prev_src, next_src = parse_timed(prev["src_path"]), parse_timed(nxt["src_path"])
         hit = match_recap(prev_src, next_src)
         if not hit:
             continue
-        (pa, pb), (na, nb), matched = hit
         prev_hun, next_hun = parse_timed(prev["hun_path"]), parse_timed(nxt["hun_path"])
-        pi = _hun_span(prev_hun, prev_src[pa]["start"], prev_src[pb]["end"])
-        ni = _hun_span(next_hun, next_src[na]["start"], next_src[nb]["end"])
-        if not pi or not ni or _same_scene_text(prev_hun, pi, next_hun, ni):
-            continue
-        found.append({"prev": prev["episode"], "next": nxt["episode"], "matched": matched,
-                      "prev_cues": [prev_hun[i] for i in pi], "next_cues": [next_hun[i] for i in ni]})
+        for (pa, pb), (na, nb), matched in hit["segments"]:
+            pi = _hun_span(prev_hun, prev_src[pa]["start"], prev_src[pb]["end"])
+            ni = _hun_span(next_hun, next_src[na]["start"], next_src[nb]["end"])
+            if not pi or not ni or _same_scene_text(prev_hun, pi, next_hun, ni):
+                continue
+            found.append({"prev": prev["episode"], "next": nxt["episode"], "matched": matched,
+                          "prev_cues": _marked(prev_hun, pi, next_hun, ni),
+                          "next_cues": _marked(next_hun, ni, prev_hun, pi)})
     return found
 
 
@@ -599,14 +663,20 @@ def _where(items: list[str]) -> str:
 
 
 def _cue_line(c: dict) -> str:
-    return f"      #{c['num']:<5} {' / '.join(without_captions(chr(10).join(c['lines'])).split(chr(10)))}"
+    """Egy cue a riportban; „≠” jelöli, ha a szövege a másik részben nincs meg."""
+    text = TAG_RE.sub("", without_captions("\n".join(c["lines"])))
+    mark = "≠" if c.get("differs") else " "
+    return f"    {mark} #{c['num']:<5} {' / '.join(l.strip() for l in text.split(chr(10)))}"
+
+
+def _range(cues: list[dict]) -> str:
+    return f"#{cues[0]['num']}–{cues[-1]['num']}" if len(cues) > 1 else f"#{cues[0]['num']}"
 
 
 def print_recaps(recaps):
     print(f"\n== Rész eleji ismétlés — az előző rész vége és a következő eleje eltér: {len(recaps)}")
     for r in recaps:
-        first = lambda cs: f"#{cs[0]['num']}–{cs[-1]['num']}" if len(cs) > 1 else f"#{cs[0]['num']}"
-        print(f"\n  {r['prev']} {first(r['prev_cues'])}  ↔  {r['next']} {first(r['next_cues'])}"
+        print(f"\n  {r['prev']} {_range(r['prev_cues'])}  ↔  {r['next']} {_range(r['next_cues'])}"
               f"   ({r['matched']} közös forrásszó)")
         print(f"    {r['prev']} vége:")
         for c in r["prev_cues"]:
@@ -615,7 +685,8 @@ def print_recaps(recaps):
         for c in r["next_cues"]:
             print(_cue_line(c))
     if recaps:
-        print("    → ugyanaz a jelenet: egyeztesd (a glossary-t követő változat nyer)")
+        print("    → ugyanaz a jelenet: egyeztesd (≠ = a másik részben másképp szól;"
+              " a glossary-t követő változat nyer)")
 
 
 def print_report(conflicts, spelling, limit):

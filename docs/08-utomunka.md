@@ -135,7 +135,10 @@ Amit keres:
   ↔ `give it to me`), ezért a fenti, azonos forrásra épülő összevetés nem veszi
   észre. A szomszédos részek (E02 → E03) forrásának végét és elejét szó-szintű
   hasonlósággal veti össze, és ha a két magyar szakasz eltér, mindkettőt kiírja
-  sorszámmal. A néző egymás után látja a kettőt, ezért ezt érdemes egyeztetni: a
+  sorszámmal; az eltérő sorokat `≠` jelöli. Ha az ismétlés kihagy pár sort a
+  jelenetből, azokat nem veti össze, csak a mindkét részben elhangzó részt.
+  Kínai forrásnál a „szó” egy szóközzel határolt kifejezés, ott a felismerés
+  durvább. A néző egymás után látja a kettőt, ezért ezt érdemes egyeztetni: a
   glossary-t követő változat nyer, különben amelyik jobb. Automatikus javaslat
   nem készül; kikapcsolni a `--no-recap` kapcsolóval lehet.
 - **Írásmód-változatok:** ugyanannak a névnek több alakja (`Taolu` ↔ `Taolú`,
