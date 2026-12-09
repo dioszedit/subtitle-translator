@@ -30,7 +30,9 @@ def _texts(path):
 
 @pytest.mark.parametrize("line, out", [
     ("♫ Szól a dal a szélben, ♫", "♫ Szól a dal a szélben... ♫"),
-    ("♫ Szól a dal a szélben. ♫", "♫ Szól a dal a szélben... ♫"),
+    ("♫ Szól a dal a szélben. ♫", "♫ Szól a dal a szélben. ♫"),   # lezárt mondat
+    ("♫ Szól a dal a szélben; ♫", "♫ Szól a dal a szélben... ♫"),
+    ("♫ Vége… ♫", "♫ Vége… ♫"),
     ("♫ Szól a dal a szélben ♫", "♫ Szól a dal a szélben... ♫"),
     ("♫ Hol vagy? ♫", "♫ Hol vagy? ♫"),
     ("♫ Gyere! ♫", "♫ Gyere! ♫"),
@@ -103,3 +105,76 @@ def test_kartyaval_atfedo_dal_marad_es_kis_atfedes_nem_szamit(tmp_path):
     so.main([str(f)])
     assert _texts(f)[0] == ["♫ Dal a kártya alatt ♫"]
     assert _texts(f)[2] == ["♫ Érintkező dal ♫"]      # nem törlődik; a dal itt véget ér
+
+
+def test_lezart_mondat_utan_nincs_harom_pont(tmp_path):
+    f = _srt(tmp_path / "a.srt", [
+        (1, 3, ["♫ Szeretlek. ♫"]),
+        (3.5, 4.5, ["Mi?"]),
+        (5, 7, ["♫ Örökké ♫"]),
+    ])
+    so.main([str(f)])
+    assert _texts(f)[0] == ["♫ Szeretlek. ♫"]
+
+
+def test_fociimdal_utan_beszeddel_teli_szunet_mar_masik_dal(tmp_path):
+    f = _srt(tmp_path / "a.srt", [
+        (1, 3, ["♫ A főcímdal utolsó sora ♫"]),
+        (5, 7, ["Jó reggelt."]),
+        (9, 11, ["Neked is."]),
+        (15, 17, ["♫ Betétdal első sora ♫"]),   # 12 mp > song-gap (10)
+        (16, 17, ["Hallod?"]),                  # átfed: törlődik, de másik dal
+    ])
+    so.main([str(f)])
+    t = _texts(f)
+    assert t[0] == ["♫ A főcímdal utolsó sora ♫"]
+    assert ["♫ Betétdal első sora ♫"] not in t
+
+
+def test_kartya_es_dal_cuebol_a_kartya_megmarad(tmp_path):
+    f = _srt(tmp_path / "a.srt", [
+        (1, 4, ["[Hold-kúria]", "♫ Az út hazafelé vezet ♫"]),
+        (2, 3, ["Gyere be!"]),
+    ])
+    so.main([str(f)])
+    assert _texts(f) == [["[Hold-kúria]"], ["Gyere be!"]]
+
+
+@pytest.mark.parametrize("lines", [
+    ["♫ Szól a dal", "Ki az?"],          # lezáratlan: a beszédet is elnyelné
+    ["♫ Első sor ♫", "második sor ♫"],   # záró hangjegy nyitó nélkül
+    ["♫", "dal szöveg"],                 # magányos nyitó hangjegy
+])
+def test_hibas_jeloles_ketes_es_erintetlen(tmp_path, capsys, lines):
+    f = _srt(tmp_path / "a.srt", [(1, 4, lines), (2, 3, ["Valaki."])])
+    so.main([str(f)])
+    assert _texts(f)[0] == lines
+    assert "KÉTES" in capsys.readouterr().out
+    assert not Path(str(f) + ".bak").exists()
+
+
+def test_kulon_sorban_allo_hangjegyek_rendben(tmp_path, capsys):
+    lines = ["♫", "Az út hazafelé vezet", "♫"]
+    assert not so.malformed(lines, so.classify(lines))
+
+
+def test_kimenet_o_kapcsoloval_akkor_is_ha_nincs_valtozas(tmp_path):
+    f = _srt(tmp_path / "a.srt", [(1, 3, ["♫ Dal ♫"]), (5, 6, ["Szia."])])
+    out = tmp_path / "out.srt"
+    so.main([str(f), "-o", str(out)])
+    assert [c["lines"] for c in so.load(out)] == [["♫ Dal ♫"], ["Szia."]]
+    assert not Path(str(f) + ".bak").exists()
+
+
+def test_masodik_futas_nem_valtoztat(tmp_path):
+    f = _srt(tmp_path / "a.srt", [
+        (1, 3, ["♫ Első, ♫"]),
+        (4, 6, ["♫ Második ♫"]),
+        (5, 6, ["Hé!"]),
+        (7, 9, ["♫ Harmadik ♫"]),
+    ])
+    so.main([str(f)])
+    first = f.read_text(encoding="utf-8")
+    so.main([str(f)])
+    assert f.read_text(encoding="utf-8") == first
+    assert _texts(f)[0] == ["♫ Első... ♫"]

@@ -24,6 +24,7 @@ FILE_LIST_SCRIPTS = [
     "mkv-subs/embed_subs.py",
     "hardsub-cover/cover_ass.py",
     "hardsub-ocr/ocr_subs.py",
+    "song-overlap/song_overlap.py",
     "vtt2srt/vtt2srt.py",
 ]
 
@@ -50,7 +51,7 @@ def load(rel):
 
 @pytest.mark.parametrize("rel", ["audio-asr/transcribe.py", "mkv-subs/extract_subs.py",
                                  "mkv-subs/embed_subs.py", "vtt2srt/vtt2srt.py",
-                                 "hardsub-ocr/ocr_subs.py"])
+                                 "hardsub-ocr/ocr_subs.py", "song-overlap/song_overlap.py"])
 def test_addons_use_the_one_expand_patterns(rel):
     assert from_subtr(load(rel).expand_patterns)
 
@@ -84,7 +85,7 @@ def test_track_helpers_defined_once(definition):
 
 def test_no_silent_fallback_without_subtr():
     """Ha a subtr nem tölthető be, az add-on megáll — nem működik csendben félig."""
-    for rel in ("mkv-subs/extract_subs.py", "vtt2srt/vtt2srt.py"):
+    for rel in ("mkv-subs/extract_subs.py", "vtt2srt/vtt2srt.py", "song-overlap/song_overlap.py"):
         src = (ADDONS / rel).read_text(encoding="utf-8")
         assert "except ImportError as exc:\n    sys.exit(" in src, rel
         assert "expand_patterns = list" not in src and "= {}, set()" not in src, rel

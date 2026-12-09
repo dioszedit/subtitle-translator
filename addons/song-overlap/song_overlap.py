@@ -4,17 +4,22 @@
 A TRANSLATION.md 3. szabálya („Dal és beszéd ütközése”) időzítés alapján:
 
 1. Az a dalszöveg (♫ … ♫ vagy ♪ … ♪), amely időben legalább --min-overlap
-   másodpercig átfed egy beszédfelirattal, törlődik. Ha a cue-ban más nem
-   marad, a cue kiesik; a vegyes cue-ból (dal + beszéd egy feliratban) csak a
-   dalrész kerül ki.
+   másodpercig átfed egy beszédfelirattal, törlődik. A vegyes cue-ból (dal +
+   beszéd egy feliratban) csak a dalrész kerül ki; a képi kártya ([…]) marad.
+   Ha a cue-ban se beszéd, se kártya nem marad, a cue kiesik.
 2. Ha beszéd szakítja meg a dalt, és a dal utána folytatódik, a megszakítás
    előtti utolsó megmaradt dalsor végére három pont kerül a záró hangjegy elé:
    „♫ Szól a dal a szélben, ♫” → „♫ Szól a dal a szélben... ♫”
-   (a záró vessző/pont helyére; ?, ! és … után nem).
+   (a záró vessző helyére; lezárt mondat — . ? ! … — után nem).
 
-Egy dalhoz tartozónak számítanak azok a dal-cue-k, amelyek között legfeljebb
---song-gap másodperc telik el (a törlés előtti időzítés szerint). Beszédnek a
-nem dal, nem képi kártya ([…]) szöveg számít.
+A dal akkor folytatódik, ha a következő dalsor (akár törölt, akár megmaradt)
+legfeljebb --song-gap másodperccel később kezdődik (a törlés előtti időzítés
+szerint). Hosszabb, beszéddel kitöltött szünet után a következő dalsor már
+másik dalnak számít (pl. a főcímdal vége után induló betétdal).
+
+Beszédnek a nem dal, nem képi kártya szöveg számít. A hibásan jelölt dalsort
+(lezáratlan ♫, vagy csak záró ♫ a sor végén) nem bántja, csak KÉTES-ként
+listázza: ott a dal és a beszéd határa nem állapítható meg biztosan.
 
 A cue-k számozása a törlés után folytonos lesz; az időzítés nem változik.
 Ezért a végleges fájlon futtasd (a resegment és a postmerge után): a review
@@ -30,10 +35,18 @@ import shutil
 import sys
 from pathlib import Path
 
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from subtr.config import expand_patterns, utf8_console
+except ImportError as exc:
+    sys.exit(f"HIBA: ez az add-on a program `subtr` mappájával együtt működik, "
+             f"de az nem tölthető be ({exc}). A teljes program mappájából futtasd.")
+
 TIMING = re.compile(r'^\s*(\d+:\d+:\d+[,.]\d+)\s*-->\s*(\d+:\d+:\d+[,.]\d+)')
 TAGS = re.compile(r'<[^>]+>|\{[^}]*\}')
-NOTES = '♫♪'
+NOTES = tuple('♫♪')
 DASH = re.compile(r'^(\s*(?:<[^>]+>|\{[^}]*\})*\s*)[-–—]\s*')
+SENTENCE_END = ('.', '?', '!', '…')
 
 
 def ts(s):
@@ -77,11 +90,11 @@ def classify(lines):
         t = bare(line)
         if in_song:
             kinds.append('song')
-            if t.endswith(tuple(NOTES)):
+            if t.endswith(NOTES):
                 in_song = False
-        elif t.startswith(tuple(NOTES)):
+        elif t.startswith(NOTES):
             kinds.append('song')
-            in_song = not (len(t) > 1 and t.endswith(tuple(NOTES)))
+            in_song = not (len(t) > 1 and t.endswith(NOTES))
         elif is_card(line):
             kinds.append('card')
         else:
@@ -89,64 +102,79 @@ def classify(lines):
     return kinds
 
 
+def malformed(lines, kinds):
+    """Hibás dal-jelölés: a dalszakasz nem zárul hangjeggyel (a lezáratlan dal
+    a cue végéig mindent elnyelne, a beszédet is), vagy egy nem dal sor
+    hangjeggyel végződik (a záró ♫ nyitó nélkül)."""
+    start = None
+    for i, (line, kind) in enumerate(zip(lines, kinds)):
+        t = bare(line)
+        if kind == 'song' and start is None:
+            start = i
+        last_of_song = kind == 'song' and (i + 1 == len(kinds) or kinds[i + 1] != 'song')
+        if last_of_song:
+            # egyetlen „♫” sor önmagában nyitó, nem zár
+            if not t.endswith(NOTES) or (i == start and len(t) == 1):
+                return True
+            start = None
+        if kind == 'speech' and t.endswith(NOTES):
+            return True
+    return False
+
+
 def add_ellipsis(line):
-    """„♫ Szöveg, ♫” → „♫ Szöveg... ♫”; ?, !, … és ... után változatlan."""
+    """„♫ Szöveg, ♫” → „♫ Szöveg... ♫”; lezárt mondat (. ? ! …) után változatlan."""
     k = max(line.rfind(n) for n in NOTES)
     if k <= 0:
         return line
     head, tail = line[:k].rstrip(), line[k:]
-    if not head or head.endswith(('?', '!', '…', '...')) or head[-1] in NOTES:
+    if not head or head.endswith(SENTENCE_END) or head.endswith(NOTES):
         return line
-    head = head.rstrip(',.;:')
-    return f'{head}... {tail}'
+    return f"{head.rstrip(',;:')}... {tail}"
 
 
 def overlap(a, b):
     return min(a['end'], b['end']) - max(a['start'], b['start'])
 
 
-def process(cues, min_overlap=0.1, song_gap=30.0):
-    """Visszaad: (új cue-lista, napló-sorok)."""
+def process(cues, min_overlap=0.1, song_gap=10.0):
+    """Visszaad: (új cue-lista, napló-sorok, {'cut', 'dots', 'unsure'} számlálók)."""
     timed = [c for c in cues if c['start'] is not None]
+    log, stats = [], {'cut': 0, 'dots': 0, 'unsure': 0}
     for c in timed:
         c['kinds'] = classify(c['lines'])
+        c['unsure'] = 'song' in c['kinds'] and malformed(c['lines'], c['kinds'])
+        if c['unsure']:
+            stats['unsure'] += 1
+            log.append(f"  KÉTES    {c['timing']}  hibás ♫ jelölés, nem bántottam: "
+                       + ' / '.join(c['lines']))
     speech = [c for c in timed if 'speech' in c['kinds']]
-    songs = sorted((c for c in timed if 'song' in c['kinds']), key=lambda c: c['start'])
-    log = []
+    songs = sorted((c for c in timed if 'song' in c['kinds'] and not c['unsure']),
+                   key=lambda c: c['start'])
 
     # 1. Átfedő dalrész törlése (vegyes cue-ból mindig).
     for c in songs:
         mixed = 'speech' in c['kinds']
-        hit = mixed or any(s is not c and overlap(c, s) >= min_overlap for s in speech)
-        c['cut'] = hit
-        if hit:
+        c['cut'] = mixed or any(s is not c and overlap(c, s) >= min_overlap for s in speech)
+        if c['cut']:
+            stats['cut'] += 1
             log.append(f"  törölve  {c['timing']}  " + ' / '.join(
                 l for l, k in zip(c['lines'], c['kinds']) if k == 'song'))
 
-    # 2. Három pont: dalonként (song_gap-nyi résekkel összefüggő dal-cue-k)
-    #    a megmaradt dalsor, ha utána beszéd jön, és a dal később folytatódik.
-    runs, run = [], []
-    for c in songs:
-        if run and c['start'] - run[-1]['end'] > song_gap:
-            runs.append(run)
-            run = []
-        run.append(c)
-    if run:
-        runs.append(run)
-    for run in runs:
-        for a, n in zip(run, run[1:]):
-            if a['cut']:
-                continue
-            # A dal folytatódik (n), és közben beszéd jön, vagy n maga is törlődik.
-            interrupted = n['cut'] or any(
-                s['start'] >= a['end'] - min_overlap and s['start'] < n['start']
-                for s in speech if s is not a)
-            if interrupted:
-                k = max(i for i, kind in enumerate(a['kinds']) if kind == 'song')
-                new = add_ellipsis(a['lines'][k])
-                if new != a['lines'][k]:
-                    log.append(f"  ...       {a['timing']}  {a['lines'][k]} → {new}")
-                    a['lines'][k] = new
+    # 2. Három pont: a megmaradt dalsor, ha a dal song_gap-en belül folytatódik
+    #    (n), és közben beszéd jön, vagy n maga is törlődik.
+    for a, n in zip(songs, songs[1:]):
+        if a['cut'] or n['start'] - a['end'] > song_gap:
+            continue
+        interrupted = n['cut'] or any(
+            a['end'] - min_overlap <= s['start'] < n['start'] for s in speech)
+        if interrupted:
+            k = max(i for i, kind in enumerate(a['kinds']) if kind == 'song')
+            new = add_ellipsis(a['lines'][k])
+            if new != a['lines'][k]:
+                stats['dots'] += 1
+                log.append(f"  ...       {a['timing']}  {a['lines'][k]} → {new}")
+                a['lines'][k] = new
 
     # 3. Új cue-lista.
     out = []
@@ -154,14 +182,15 @@ def process(cues, min_overlap=0.1, song_gap=30.0):
         if c['start'] is None or not c.get('cut'):
             out.append(c)
             continue
-        lines = [l for l, k in zip(c['lines'], c['kinds']) if k != 'song']
-        if not any(k == 'speech' for l, k in zip(c['lines'], c['kinds']) if k != 'song'):
-            continue          # csak dal (és esetleg kártya) volt: a cue kiesik
-        speech_lines = [l for l in lines if not is_card(l)]
+        kept = [(l, k) for l, k in zip(c['lines'], c['kinds']) if k != 'song']
+        if not kept:
+            continue          # csak dal volt: a cue kiesik
+        lines = [l for l, _ in kept]
+        speech_lines = [l for l, k in kept if k == 'speech']
         if len(speech_lines) == 1:   # párbeszéd-pár egyik fele maradt: gondolatjel le
             lines = [DASH.sub(r'\1', l) if l in speech_lines else l for l in lines]
         out.append(dict(c, lines=lines))
-    return out, log
+    return out, log, stats
 
 
 def write(cues, path):
@@ -175,48 +204,44 @@ def write(cues, path):
     Path(path).write_text('\n\n'.join(blocks) + '\n', encoding='utf-8')
 
 
-def expand(paths):
-    try:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-        from subtr.config import expand_patterns
-        return expand_patterns(paths)
-    except ImportError:
-        return paths
-
-
 def main(argv=None):
+    utf8_console()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('srt', nargs='+', help='a végleges felirat(ok), pl. "output/X.hun.merge.srt"')
     ap.add_argument('-o', '--output', help='kimeneti fájl (csak egy bemenetnél); alapból helyben, .bak mentéssel')
     ap.add_argument('--min-overlap', type=float, default=0.1,
                     help='ennyi mp átfedéstől számít ütközésnek (default: 0.1)')
-    ap.add_argument('--song-gap', type=float, default=30.0,
-                    help='ennyi mp résig ugyanaz a dal, pl. közjátékkal (default: 30)')
+    ap.add_argument('--song-gap', type=float, default=10.0,
+                    help='ennyi mp-en belül kezdődő következő dalsor még ugyanaz a dal (default: 10)')
     ap.add_argument('--dry-run', action='store_true', help='csak listáz, nem ír')
     args = ap.parse_args(argv)
 
-    files = expand(args.srt)
+    files = expand_patterns(args.srt)
     if args.output and len(files) != 1:
         sys.exit('HIBA: az -o csak egy bemeneti fájllal használható')
     for f in files:
         if not Path(f).is_file():
             sys.exit(f'HIBA: nincs ilyen fájl: {f}')
+    for f in files:
         cues = load(f)
-        out, log = process(cues, args.min_overlap, args.song_gap)
-        removed = len(cues) - len(out)
-        print(f'{f}: {sum(1 for l in log if "törölve" in l)} dalrész törölve '
-              f'({removed} cue kiesett), {sum(1 for l in log if l.startswith("  ..."))} három pont')
+        out, log, stats = process(cues, args.min_overlap, args.song_gap)
+        print(f"{f}: {stats['cut']} dalrész törölve ({len(cues) - len(out)} cue kiesett), "
+              f"{stats['dots']} három pont, {stats['unsure']} kétes")
         for l in log:
             print(l)
-        if args.dry_run or not log:
+        if args.dry_run:
             continue
-        target = args.output or f
-        if not args.output:
+        changed = stats['cut'] or stats['dots']
+        if args.output:                 # -o: a kimenet akkor is elkészül, ha nincs változás
+            write(out, args.output)
+        elif changed:
             bak = Path(f + '.bak')
             if not bak.exists():
                 shutil.copy2(f, bak)
-        write(out, target)
-        print(f'  → {target}')
+            write(out, f)
+        else:
+            continue
+        print(f'  → {args.output or f}')
     if args.dry_run:
         print('--dry-run: nem írtam fájlt.')
 

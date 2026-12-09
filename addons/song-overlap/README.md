@@ -16,17 +16,20 @@ főcímdal alatt). Ez minden olyan sorozatnál előjön, ahol a dalt is felirato
 
 1. **Törlés.** Az a dalszöveg (`♫ … ♫` vagy `♪ … ♪`, több soros is), amely
    legalább `--min-overlap` (0,1) másodpercig átfed egy beszédfelirattal, kikerül.
-   - Ha a cue-ban csak dal volt (esetleg képi kártyával), a cue kiesik.
+   - Ha a cue-ban csak dal volt, a cue kiesik.
    - Vegyes cue-ból (dal + beszéd) csak a dalrész kerül ki; ha egy
      párbeszédpár egyik fele maradt, a sor eleji gondolatjel lekerül.
-   - A képi kártya (`[Xie-kúria]`) nem beszéd: alatta a dal megmarad.
+   - A képi kártya (`[Xie-kúria]`) nem beszéd: alatta a dal megmarad. A
+     kártya + dal cue-ból törléskor csak a dalrész kerül ki, a kártya marad.
 2. **Három pont.** Ha beszéd szakítja meg a dalt, és a dal utána folytatódik
    (akár törölt, akár megmaradt sorral), a megszakítás előtti utolsó megmaradt
    dalsor végére `...` kerül a záró hangjegy elé:
    `♫ Szól a dal a szélben, ♫` → `♫ Szól a dal a szélben... ♫`
-   (a záró vessző/pont helyére; `?`, `!`, `…` után nem). Egy dalhoz tartoznak a
-   legfeljebb `--song-gap` (30) másodperccel elválasztott dal-cue-k — a
-   főcímdal közjátéka így nem vágja ketté a dalt.
+   (a záró vessző helyére). Lezárt mondat (`.`, `?`, `!`, `…`) után nem kerül
+   három pont. A dal akkor folytatódik, ha a következő dalsor legfeljebb
+   `--song-gap` (10) másodperccel később kezdődik; hosszabb, beszéddel teli
+   szünet után az már másik dal (pl. a főcímdal után induló betétdal), és a
+   főcímdal utolsó sora nem kap három pontot.
 
 Az időzítés nem változik; a kiesett cue-k miatt a fájl **újraszámozódik**.
 
@@ -53,16 +56,23 @@ python addons/song-overlap/song_overlap.py "output/*.hun.merge.srt"
 python addons/song-overlap/song_overlap.py "output/X.hun.merge.srt" -o "output/X.hun.final.srt"
 ```
 
-Kapcsolók: `--dry-run`, `-o/--output` (csak egy bemenetnél), `--min-overlap`
-(mp, alap 0,1 — az ennél kisebb átfedés csak kerekítési érintkezés),
-`--song-gap` (mp, alap 30).
+Kapcsolók: `--dry-run`, `-o/--output` (csak egy bemenetnél; a kimenet akkor is
+elkészül, ha nincs mit változtatni), `--min-overlap` (mp, alap 0,1 — az ennél
+kisebb átfedés csak kerekítési érintkezés), `--song-gap` (mp, alap 10).
 
 Windowson `py addons\song-overlap\song_overlap.py "output\Sorozat - S01E01.hun.merge.srt"`.
 
 ## Korlátok
 
-- A dalt a hangjegy jelöli. Ha a fordító lehagyta a `♫`-t, a sor beszédnek
-  számít — ezt a review/`resegment report` hozza elő, nem ez a script.
+- A dalt a hangjegy jelöli. Ha a fordító teljesen lehagyta a `♫`-t, a sor
+  beszédnek számít — ezt a review/`resegment report` hozza elő, nem ez a script.
+- A hibásan jelölt dal-cue-t (lezáratlan `♫ Szöveg`, vagy csak záró
+  `szöveg ♫`) nem bántja, csak `KÉTES`-ként listázza: a lezáratlan dal a cue
+  végéig mindent elnyelne, a beszédsort is. Javítsd kézzel a jelölést, és
+  futtasd újra.
+- A `.bak` csak az első íráskor készül, utána nem íródik felül (különben egy
+  második futás a már feldolgozott fájlt mentené el). Ha a `.merge.srt`-t
+  újragenerálod, a régi `.bak`-ot töröld.
 - Ha egy beszéd-cue is átfed egy másik beszéd-cue-val, azt nem bántja (két
   beszélő egyszerre: a forrásból örökölt átfedés).
 - Az `--dry-run` listáját érdemes a videóval egy pillantással ellenőrizni:
