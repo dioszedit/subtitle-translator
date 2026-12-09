@@ -52,6 +52,23 @@ gondolatjelet egységesíti: `-Gyere!` → `- Gyere!` (a `merge` is; a `report`
 `DASH` flaggel jelzi). Részletes leírás (töréspont-
 logika, plafonok, más nyelvhez igazítás): **`resegment_srt.md`**.
 
+#### Dal és beszéd ütközése — `addons/song-overlap`
+
+Ha a dalszöveget is feliratozzák, a dalbetétes jelenetekben a `♫` sorok
+időben átfedhetnek a beszéddel (belső monológ a főcímdal alatt). A
+`TRANSLATION.md` 3. szabálya szerint ilyenkor a beszéd az erősebb: a dalsor
+kikerül, és a megszakított dal utolsó megmaradt sora `...`-ot kap. A fordító
+ezt nem látja (időzítés nélkül dolgozik), ezért a végleges `.merge.srt`-n egy
+add-on végzi el:
+
+```powershell
+python addons\song-overlap\song_overlap.py "output\Sorozat - S01E01.hun.merge.srt" --dry-run
+python addons\song-overlap\song_overlap.py "output\Sorozat - S01E01.hun.merge.srt"
+```
+
+Újraszámoz, ezért a review-javítások és a `glossary` UTÁN futtasd. Részletek:
+[`addons/song-overlap/README.md`](../addons/song-overlap/README.md).
+
 ### 3. Technikai javítás Subtitle Edit-tel
 
 A sorhosszt a 2. lépés már rendezte — itt főleg az **olvasási sebesség (CPS)**

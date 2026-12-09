@@ -397,6 +397,11 @@ py subtr.py resegment merge "output\Sorozat - S01E01.hun.reflow.srt" -o "output\
 #     cue-k visszabontása + a ≤42 karakteres kétsoros cue-k egy sorba vonása
 #     (kivétel: dal ♪, két mondat, párbeszéd, címkártya). Végleges: .hun.merge.srt
 py addons\resegment-post\postmerge.py "output\Sorozat - S01E01.hun"
+# 7e. Dal és beszéd ütközése (helyben, a végleges .merge.srt-n; újraszámoz):
+#     a beszéddel átfedő ♫ dalszöveg törlése, a megszakított dalsor végére "..."
+#     (TRANSLATION.md 3. szabály). Előbb mindig --dry-run. Részletek: addons\song-overlap\README.md
+py addons\song-overlap\song_overlap.py "output\Sorozat - S01E01.hun.merge.srt" --dry-run
+py addons\song-overlap\song_overlap.py "output\Sorozat - S01E01.hun.merge.srt"
 
 
 # Tippek:
