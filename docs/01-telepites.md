@@ -42,7 +42,7 @@ copy .env.example .env
 > |---------|---------------|
 > | `python` | `python3` |
 > | `pip` | `pip3` |
-> | `py` (steps.txt-ben) | `python3` |
+> | `py` (steps.md-ben) | `python3` |
 > | `copy` | `cp` |
 > | `del` | `rm` |
 > | `input\fájl.srt` (backslash) | `input/fájl.srt` (forward slash) |
@@ -118,7 +118,7 @@ mappádba, felülírva a régieket:
 
 **Ne írd felül** a sorozat saját fájljait: `TRANSLATION.local.md`,
 `glossary.json`, `.env`, és az `input/`, `output/`, `blocks/`,
-`Season 01/` mappákat — ezek a te munkád. Ha a `steps.txt`-t a sorozatodra
+`Season 01/` mappákat — ezek a te munkád. Ha a `steps.md`-t a sorozatodra
 szabtad, azt se írd felül vakon: nézd meg, mi változott benne. Ha a
 `glossaries/` alap-szótáraiba magad is vettél fel szavakat, azokat másolás előtt
 mentsd el.
@@ -201,7 +201,7 @@ subtitle-translator/
 │
 ├── proposals/                   ← Fejlesztési irányok, alternatívák, tervek
 │                                  (saját README a részletekhez)
-├── steps.txt                    ← Quick-reference parancslista
+├── steps.md                     ← Quick-reference parancslista
 ├── resegment_srt.md             ← A resegment parancs részletes leírása
 │
 │   — csak fejlesztéshez (lásd: docs/10-fejlesztes.md) —

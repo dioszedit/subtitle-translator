@@ -92,9 +92,9 @@ fájlon belül érvényes. A horgony a GitHub szabálya szerint képződik: kisb
 írásjelek ki (a kötőjel marad), szóköz → kötőjel, az ékezet marad — pl.
 `## Review — opciók` → `#review--opciók`.
 
-Ha a dokumentáció egy fájlja a kódból is hivatkozott (skillek, `steps.txt`,
+Ha a dokumentáció egy fájlja a kódból is hivatkozott (skillek, `steps.md`,
 add-onok súgója), fejezet-átnevezéskor ott is javítsd a hivatkozást
-(`grep -rn "docs/" .claude .agents .grok .codex steps.txt subtr addons`).
+(`grep -rn "docs/" .claude .agents .grok .codex steps.md subtr addons`).
 A `TRANSLATION.md`-hez dokumentációs okból ne nyúlj: a szövege a review-futások
 ujjlenyomatának része, a módosítása a sorozat-mappákban félbehagyott review-t
 elölről indíttatná.

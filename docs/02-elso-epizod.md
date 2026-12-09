@@ -121,7 +121,7 @@ külön telepítés nélkül:
 | Skill | Mit csinál |
 |---|---|
 | `/review-triage <hun.srt>` | A `_REVIEW_*.json` riportok minden találatát a forráshoz méri, kiszűri a no-opokat és hamis riasztásokat, `decisions.json`-t épít és a `subtr.py apply-auto`-val átvezeti a jóváhagyottakat |
-| `/epizod <név>` | A fájlokból felismeri, hol tart egy epizód a pipeline-ban, és onnan viszi tovább a lépéseket a `steps.txt` szerint — a csapdákkal együtt (`--clean`, `.clean.srt` elleni verify, resegment-sorrend) |
+| `/epizod <név>` | A fájlokból felismeri, hol tart egy epizód a pipeline-ban, és onnan viszi tovább a lépéseket a `steps.md` szerint — a csapdákkal együtt (`--clean`, `.clean.srt` elleni verify, resegment-sorrend) |
 | `/hardsub <hun.srt>` | Ha a videóban beégetett idegen felirat van: képkockákon megméri a helyét, a `.env`-be állítja (`HARDSUB_*`), az `addons/hardsub-cover`-rel dobozos ASS-t készít, próbaképeken ellenőrzi, majd alapértelmezett sávként az MKV-ba teszi |
 
 A skillek csak **munkafolyamatot** kódolnak — a fordítási szabályok forrása

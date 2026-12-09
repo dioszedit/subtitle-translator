@@ -56,7 +56,7 @@ kezelése — de a keretrendszer bármilyen videó/film/sorozat-felirathoz haszn
    `Sorozat - S01E01.eng.srt` (más nyelvnél `.ger`, `.kor`, …) — ebből tudja a
    program a forrásnyelvet, és a review is ez alapján találja meg a forrást.
 5. **Első epizód:** a [teljes folyamat lépésről lépésre](docs/02-elso-epizod.md);
-   a `steps.txt` ugyanezt bővebb, másolható parancslistaként adja (az
+   a [`steps.md`](steps.md) ugyanezt bővebb, másolható parancslistaként adja (az
    opcionális lépésekkel együtt).
 
 Részletesen: [1. Telepítés és mappaszerkezet](docs/01-telepites.md).

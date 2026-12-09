@@ -78,7 +78,7 @@ A fejezetek sorban olvasva végigvezetnek a telepítéstől az utómunkáig; min
 
 - `TRANSLATION.md` — közös fordítási szabályok és sorozat-kontekstus
 - `CLAUDE.md` — Claude Code belépési pont a közös szabályzathoz
-- `steps.txt` — gyors parancs-cheatsheet
+- `steps.md` — gyors parancs-cheatsheet
 - `resegment_srt.md` — a szegmentáló eszköz (`subtr.py resegment`) részletes leírása
 - `proposals/` — fejlesztési irányok, alternatívák, tervezési dokumentumok
   (lásd: [`proposals/README.md`](../proposals/README.md))

@@ -39,7 +39,7 @@ Ha nincsenek → nincs rá szükség.
 5. Opcionálisan `N`-esével (alapból 150) **blokkfájlokra bontja** a fordításhoz.
 
 > **SDH-forrásnál a projekt alapmenete NEM az előtisztítás**, hanem a fordítás
-> utáni tisztítás (`postclean_srt.py`, `steps.txt` 6/b — lásd lent): a fordító
+> utáni tisztítás (`postclean_srt.py`, `steps.md` 6/b — lásd lent): a fordító
 > zárójelben lefordítja a címkéket, így látja, ki beszél, és a pipeline végig
 > 1:1-ben fut az eredeti forrással. Az előtisztítás opcionális: WebVTT-
 > artefaktumoknál kell, vagy ha a fordítót nem akarod a jegyzetekkel terhelni.

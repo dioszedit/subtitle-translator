@@ -44,7 +44,7 @@ A `*`-os mintát (pl. `"Season 01\*.vtt"`) a script maga bontja ki, így Windows
 ## Meglévő fordítás „betanítása” a pipeline-nak
 
 Ha az 1–N. rész kész, és a maradékot a pipeline-nal fordítod, a következetesség
-három lépésben vihető át (részletek: `steps.txt` → „Meglévő fordítás átvétele”):
+három lépésben vihető át (részletek: `steps.md` → „Meglévő fordítás átvétele”):
 
 1. `vtt2srt` a magyar és — ha van — az angol vtt-kre.
 2. `python3 subtr.py glossary "input/…EXX.eng.srt" "output/…EXX.hun.srt"` —
