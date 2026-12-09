@@ -297,3 +297,72 @@ def test_synthetic_cue_number_is_not_targeted(tmp_path):
     srt.write_text(srt.read_text(encoding="utf-8").split("\n", 1)[1], encoding="utf-8")  # sorszám-sor törölve
     assert cons.run([str(base), "--decisions"]) == 0
     assert _e03_decisions(base) == []
+
+
+# ── Rész eleji ismétlés ───────────────────────────────────────────────────
+
+PREV_SRC = [
+    (10, 12, "We will meet again."),
+    (20, 22, "Mrs. Xie, if you trust me,"),
+    (22, 24, "hand it over to me."),
+    (25, 28, "I assure you I'll present it to His Majesty"),
+    (28, 30, "without the slightest delay."),
+]
+NEXT_SRC = [
+    (0, 3, "[Episode 3]"),
+    (4, 6, "Mrs. Xie. If you trust me,"),
+    (6, 8, "give it to me."),
+    (9, 12, "I promise you, I will present it to His Majesty"),
+    (12, 14, "without the slightest delay."),
+    (20, 22, "Something completely new happens here."),
+]
+NEXT_HUN = ["[3. rész]", "Xie asszony. Ha megbízik bennem,", "adja ide nekem.",
+            "Ígérem, Őfelsége elé tárom,", "a legcsekélyebb késlekedés nélkül.",
+            "Valami egészen új történik."]
+
+
+def _recap_series(tmp_path, prev_hun, next_ep="E03"):
+    for ep, src, hun in (("E02", PREV_SRC, prev_hun), (next_ep, NEXT_SRC, NEXT_HUN)):
+        name = f"Sorozat - S01{ep}"
+        _write(tmp_path / "input" / f"{name}.eng.srt", src)
+        _write(tmp_path / "output" / f"{name}.hun.srt",
+               [(a, b, t) for (a, b, _), t in zip(src, hun)])
+    return tmp_path
+
+
+def test_recap_with_different_wording_is_reported(tmp_path, capsys):
+    root = _recap_series(tmp_path, ["Viszlát.", "Xie asszony, ha megbízik bennem,",
+                                    "adja át nekem.", "Biztosíthatom, Őfelsége elé viszem,",
+                                    "a legkisebb késedelem nélkül."])
+    assert cons.run([str(root)]) == 0
+    out = capsys.readouterr().out
+    assert "Rész eleji ismétlés — az előző rész vége és a következő eleje eltér: 1" in out
+    assert "S01E02 #2–5  ↔  S01E03 #2–5" in out
+    assert "adja át nekem." in out and "adja ide nekem." in out
+    assert "Viszlát." not in out and "Valami egészen új" not in out and "[3. rész]" not in out
+
+
+def test_recap_with_same_hungarian_is_silent(tmp_path, capsys):
+    root = _recap_series(tmp_path, ["Viszlát."] + NEXT_HUN[1:5])
+    cons.run([str(root)])
+    assert "eleje eltér: 0" in capsys.readouterr().out
+
+
+def test_recap_only_between_consecutive_episodes(tmp_path, capsys):
+    root = _recap_series(tmp_path, ["Viszlát.", "más", "szöveg", "egészen", "más"], next_ep="E04")
+    cons.run([str(root)])
+    assert "eleje eltér: 0" in capsys.readouterr().out
+
+
+def test_no_recap_flag(tmp_path, capsys):
+    root = _recap_series(tmp_path, ["Viszlát.", "más", "szöveg", "egészen", "más"])
+    cons.run([str(root), "--no-recap"])
+    assert "Rész eleji ismétlés" not in capsys.readouterr().out
+
+
+def test_unrelated_endings_do_not_match():
+    prev = [{"start": i, "end": i + 1, "lines": [t]} for i, t in enumerate(
+        ["Thank you, Your Highness.", "Where is the money?", "Leave now."])]
+    nxt = [{"start": i, "end": i + 1, "lines": [t]} for i, t in enumerate(
+        ["Thank you, Your Highness.", "The rain has stopped.", "Let us go home."])]
+    assert cons.match_recap(prev, nxt) is None

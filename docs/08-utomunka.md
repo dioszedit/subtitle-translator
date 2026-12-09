@@ -110,7 +110,7 @@ riportál, és pár másodperc alatt lefut:
 
 ```bash
 python subtr.py consistency                    # a munkakönyvtár sorozata
-python subtr.py consistency --no-dialogue      # csak tábla, dal és nevek
+python subtr.py consistency --no-dialogue      # párbeszéd-összevetés nélkül
 python subtr.py consistency --decisions        # + javaslatfájl részenként
 ```
 
@@ -130,6 +130,14 @@ Amit keres:
   - hosszabb párbeszédsor (alapból 25 karaktertől, `--min-chars`). Itt az
     eltérés sokszor jogos, mert a jelenet más, ezért ezt csak tájékoztatásnak
     vedd.
+- **Rész eleji ismétlés:** a következő rész eleje gyakran megismétli az előző
+  rész utolsó jelenetét, de az angol felirat más szavakkal (`hand it over to me`
+  ↔ `give it to me`), ezért a fenti, azonos forrásra épülő összevetés nem veszi
+  észre. A szomszédos részek (E02 → E03) forrásának végét és elejét szó-szintű
+  hasonlósággal veti össze, és ha a két magyar szakasz eltér, mindkettőt kiírja
+  sorszámmal. A néző egymás után látja a kettőt, ezért ezt érdemes egyeztetni: a
+  glossary-t követő változat nyer, különben amelyik jobb. Automatikus javaslat
+  nem készül; kikapcsolni a `--no-recap` kapcsolóval lehet.
 - **Írásmód-változatok:** ugyanannak a névnek több alakja (`Taolu` ↔ `Taolú`,
   `Nagy Zen` ↔ `Nagy Zhen`). A ragozás kötőjellel vagy anélkül (`Fang-ot` ↔
   `Fangot`) külön listában szerepel.
@@ -146,8 +154,8 @@ python subtr.py apply-auto "Season 01/Sorozat - S01E05.hun.srt" "output/Sorozat 
 ```
 
 A dalsoroknál csak a szöveg cserélődik, a felirat saját jelölése (`♫ … ♫`,
-`<i> … </i>`, sor eleji gondolatjel) marad. Párbeszédhez és írásmódhoz nem készül automatikus
-javaslat, azokról te döntesz.
+`<i> … </i>`, sor eleji gondolatjel) marad. Párbeszédhez, rész eleji ismétléshez és írásmódhoz
+nem készül automatikus javaslat, azokról te döntesz.
 
 SDH-forrásnál a `[…]` beszélőcímke vagy hangjegyzet, nem tábla: ilyenkor add
 meg a `--sdh` kapcsolót.
