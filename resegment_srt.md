@@ -56,7 +56,10 @@ Paraméterek (alapérték): `--max-chars 42`, `--max-lines 2`, `--target-cps 17`
   (`-Gyere!` → `- Gyere!`, a `–`/`—` jel fajtája marad; számot, `--`-t és szó
   belsejében álló kötőjelet nem érint). A szóköz nélküli `-Gyere!` sort is
   párbeszédnek ismeri fel, így két szereplő sorát nem vonja egy mondatba.
-  Amit ≤`max-lines` sorba nem lehet betördelni, azt **flag-eli** (nem rontja el).
+  Amit ≤`max-lines` sorba nem lehet betördelni, azt **flag-eli**; `--split` nélkül
+  a lehető legkisebb sorhosszal mégis `max-lines` sorba tördeli (a sor ilyenkor
+  hosszabb a plafonnál, de nem marad egyetlen, képernyőnél szélesebb sor). A
+  párbeszédet nem tördeli újra.
   A teljes sorként álló képernyőfelirat-kártyát (`[Hold-kúria]`, `[Kikötő] [Keleti gát]`)
   nem fűzi a beszéd sorába: a kártya külön sorban, felül marad, nem számít bele a
   `max-lines`-ba, és csak a többi szöveg tördelődik (`[Hold-kúria]` / `Egyébként elfelejtettem` /

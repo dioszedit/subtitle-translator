@@ -43,7 +43,12 @@ def test_reflow_cue_is_idempotent_and_skips_dialogue():
     assert rs.reflow_cue("- Nagyon " + "hosszú " * 8 + "\n- Válasz", 42, 2, HU, False) == \
         (None, ["dialog-too-long"], False)
     new, flags, need_split = rs.reflow_cue("egy " * 30, 42, 2, HU, False)
-    assert new is None and flags == ["too-long-for-2-lines"] and need_split
+    # split nélkül két kiegyensúlyozott, a plafonnál szélesebb sorba tördel
+    assert flags == ["too-long-for-2-lines"] and need_split
+    assert new is not None and len(new.split("\n")) == 2
+    assert all(len(l) <= 62 for l in new.split("\n"))
+    # split engedélyezve: a szöveg érintetlen, az időbeli bontás dolga
+    assert rs.reflow_cue("egy " * 30, 42, 2, HU, True)[0] is None
 
 
 def test_split_cue_divides_time_proportionally_without_overlap():

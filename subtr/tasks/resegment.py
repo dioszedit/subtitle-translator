@@ -248,7 +248,17 @@ def reflow_cue(text, max_chars, max_lines, lang, allow_split):
     logical = ' '.join(l.strip() for l in lines if l.strip())
     wrapped = wrap_lines(logical, max_chars, max_lines, lang)
     if wrapped is None:
-        return None, [f"too-long-for-{max_lines}-lines"], True
+        flags = [f"too-long-for-{max_lines}-lines"]
+        if allow_split:
+            return None, flags, True                # a split_cue bontja időben
+        # Bontás nélkül sem maradjon egyetlen, képernyőnél szélesebb sor: a
+        # legkisebb sorhossz, amellyel max_lines sorba fér (a flag marad).
+        for wider in range(max_chars + 1, vlen(logical) + 1):
+            wrapped = wrap_lines(logical, wider, max_lines, lang)
+            if wrapped is not None:
+                new = '\n'.join(wrapped)
+                return (None if new == text else new), flags, True
+        return None, flags, True
     return '\n'.join(wrapped), [], False
 
 # ---- split (opcionális, időt oszt) --------------------------------------------
