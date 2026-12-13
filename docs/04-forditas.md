@@ -232,6 +232,19 @@ python subtr.py translate "blocks\eng" --provider grok --agents 1
 python subtr.py translate "blocks\eng" --provider grok --model grok-4.6
 ```
 
+A Grok CLI újabb, Cursor-alapú kiadása (2.x) a `--json-schema` kapcsolót csak
+saját xAI-kulccsal (`XAI_API_KEY`) vagy egyedi modell-végponttal fogadja el.
+Ilyenkor a provider ezt felismeri, és a válasz JSON-sémáját a prompt végére
+írja — a kimenetet ugyanúgy ellenőrzi, a folyamat számára nincs különbség. A
+váltás folyamatonként egyszer történik, a további hívások már egyből a
+séma nélküli úton mennek.
+
+Ez a kliens más gyártók modelljeit is listázza (`grok models`), de csak azok
+futnak, amelyeket az előfizetés tartalmaz. A többinél a CLI „not included in
+your … usage” hibát ad: ezt a subtr kvótahibaként kezeli, és a futás azonnal
+leáll — nem próbálja végig a hátralévő chunkokkal. A már kész részeredmény
+megmarad, és egy másik modellel (`--model`) folytatható.
+
 ### Antigravity fordító (`subtr.py translate --provider antigravity`) — alternatíva
 ```powershell
 # Modell: SUBTR_ANTIGRAVITY_MODEL + _EFFORT (defaults.env: gemini-4-hydrogen + high). Előfeltétel: `agy` a PATH-on, bejelentkezve.

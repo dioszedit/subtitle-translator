@@ -219,3 +219,81 @@ def test_run_grok_json_missing_binary(monkeypatch):
     monkeypatch.setattr(grok_cli.subprocess, "run", fake_run)
     with pytest.raises(GrokRunError, match="nem található"):
         grok_cli.run_grok_json("prompt", {}, timeout=60, grok_bin="grok")
+
+
+# --- Cursor-fiókos Grok CLI: a --json-schema nem használható -----------------
+
+_SCHEMA_REJECTED = ('{"type":"error","message":"outputSchema (--json-schema) does not '
+                    'apply to Cursor-managed inference, which cannot hold a reply to a '
+                    'JSON Schema"}')
+
+
+@pytest.fixture(autouse=True)
+def _reset_schema_flag(monkeypatch):
+    # a folyamaton belüli emlék tesztenként tiszta lappal induljon
+    monkeypatch.setattr(grok_cli, "_schema_flag_supported", True)
+
+
+def test_schema_rejected_falls_back_to_inline_schema(monkeypatch):
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        prompt = pathlib.Path(cmd[cmd.index("--prompt-file") + 1]).read_text(encoding="utf-8")
+        calls.append((cmd, prompt))
+        if "--json-schema" in cmd:
+            return _Proc(returncode=1, stdout=_SCHEMA_REJECTED,
+                         stderr="Error: outputSchema (--json-schema) does not apply")
+        return _Proc(stdout='{"text": "{\\"errors\\": []}", "stopReason": "end_turn"}')
+
+    monkeypatch.setattr(grok_cli.subprocess, "run", fake_run)
+    schema = {"type": "object", "properties": {"errors": {"type": "array"}}}
+    assert grok_cli.run_grok_json("PROMPT", schema, timeout=60) == {"errors": []}
+
+    assert len(calls) == 2
+    second_cmd, second_prompt = calls[1]
+    assert "--json-schema" not in second_cmd
+    assert second_prompt.startswith("PROMPT")
+    assert '"errors"' in second_prompt and "JSON" in second_prompt
+
+
+def test_schema_fallback_is_remembered(monkeypatch):
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append("--json-schema" in cmd)
+        if "--json-schema" in cmd:
+            return _Proc(returncode=1, stderr="Error: outputSchema (--json-schema) does not apply")
+        return _Proc(stdout='{"text": "{\\"errors\\": []}", "stopReason": "end_turn"}')
+
+    monkeypatch.setattr(grok_cli.subprocess, "run", fake_run)
+    grok_cli.run_grok_json("p", {}, timeout=60)
+    grok_cli.run_grok_json("p", {}, timeout=60)
+    # első hívás: séma + tartalék; második: rögtön séma nélkül
+    assert calls == [True, False, False]
+
+
+def test_other_errors_do_not_trigger_schema_fallback(monkeypatch):
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        return _Proc(returncode=2, stderr="something else broke")
+
+    monkeypatch.setattr(grok_cli.subprocess, "run", fake_run)
+    with pytest.raises(GrokRunError):
+        grok_cli.run_grok_json("p", {}, timeout=60)
+    assert len(calls) == 1
+    assert grok_cli._schema_flag_supported is True
+
+
+def test_model_not_in_plan_is_quota_error(monkeypatch):
+    def fake_run(cmd, **kwargs):
+        msg = ("GPT-6.2 Sol is not included in your weekly usage: Buy credits "
+               "or switch to a Grok model to continue.")
+        return _Proc(returncode=1, stderr="Error: " + msg,
+                     stdout='{"type":"error","message":"%s"}' % msg)
+
+    monkeypatch.setattr(grok_cli.subprocess, "run", fake_run)
+    with pytest.raises(GrokRunError) as exc:
+        grok_cli.run_grok_json("p", {}, timeout=60)
+    assert exc.value.quota is True

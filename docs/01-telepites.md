@@ -8,7 +8,7 @@
 - **Claude Code CLI** (`claude` parancs, opcionális) — a Claude providerhez
 - **Gemini API kulcs** (opcionális) — ha Gemini-vel fordítasz vagy review-zol (`subtr.py translate --provider gemini` / `subtr.py review --provider gemini`)
 - **Codex CLI** (`codex` parancs, opcionális) — a Codex providerhez. Bejelentkezett CLI-t használ; külön Python-csomag nem kell.
-- **Grok CLI** (`grok` parancs, opcionális) — a Grok providerhez. Bejelentkezett CLI (`grok login`) vagy `XAI_API_KEY`; külön Python-csomag nem kell.
+- **Grok CLI** (`grok` parancs, opcionális) — a Grok providerhez. Bejelentkezett CLI (`grok login`) vagy `XAI_API_KEY`; külön Python-csomag nem kell. A régi és az újabb, Cursor-alapú kiadással (2.x) is működik.
 - **Antigravity CLI** (`agy` parancs, opcionális) — az Antigravity providerhez: Gemini-modellek előfizetésből, API-kulcs és napi API-kvóta nélkül. Bejelentkezett CLI; külön Python-csomag nem kell. Az elérhető modelleket az `agy models` listázza.
 - **Git** (opcionális) — csak ha a programot git-tel töltöd le / frissíted, vagy fejleszted; sima használathoz nem kell
 

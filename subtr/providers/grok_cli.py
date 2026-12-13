@@ -7,6 +7,12 @@ CLI nem olvassa a stdin-t), a séma a `--json-schema` argumentum.
 Az agent-es viselkedést szándékosan kikapcsoljuk: nincs tool, nincs plan,
 nincs subagent, a `--cwd` egy üres temp mappa — így a projekt AGENTS.md-je
 és a pipeline-skillek nem keverednek a fordító-promptba.
+
+Cursor-fiókos (Cursor-managed inference) Grok CLI-nél a `--json-schema`
+nem használható — a CLI hibával elutasítja. Ilyenkor a séma a prompt végére
+kerül utasításként, a hívás kapcsoló nélkül megy újra, és a választ a
+`text` mezőből olvassuk (ugyanaz a parse-út, mint eddig). A váltást a
+folyamat megjegyzi, a további hívások rögtön séma-kapcsoló nélkül mennek.
 """
 
 import json
@@ -177,18 +183,61 @@ def _fmt_timeout(timeout: int) -> str:
     return f"{timeout} mp"
 
 
+# A Cursor-fiókos Grok CLI elutasítja a `--json-schema`-t. Ez a minta a CLI
+# SAJÁT hibaüzenetére illeszkedik (stderr / hiba-envelope), nem a modell
+# válaszára.
+_SCHEMA_UNSUPPORTED_RE = re.compile(
+    r"(?:outputSchema|--json-schema)\)?[^\n]{0,40}does not apply", re.I)
+
+# Folyamaton belüli emlék: ha egyszer kiderült, hogy a CLI nem fogadja el a
+# kapcsolót, a további hívások nem pazarolnak rá egy hibás kört.
+_schema_flag_supported = True
+
+
+def schema_flag_unsupported(message) -> bool:
+    """A CLI hibája arról szól-e, hogy a `--json-schema` nem használható."""
+    return bool(_SCHEMA_UNSUPPORTED_RE.search(str(message or "")))
+
+
+def prompt_with_inline_schema(prompt: str, schema: dict) -> str:
+    """A séma utasításként a prompt végén — a `--json-schema` pótlása."""
+    return (
+        f"{prompt}\n\n"
+        "VÁLASZFORMÁTUM: a válaszod KIZÁRÓLAG egyetlen JSON objektum legyen, "
+        "amely megfelel az alábbi JSON-sémának. Ne írj elé vagy mögé "
+        "magyarázatot, és ne tedd kódblokkba.\n"
+        f"{json.dumps(schema, ensure_ascii=False)}\n"
+    )
+
+
 def run_grok_json(prompt: str, schema: dict, *, timeout: int,
                   model: str | None = None, grok_bin: str = "grok"):
     """Headless, tool nélküli Grok futás, JSON-séma szerinti válasszal."""
+    global _schema_flag_supported
+    if _schema_flag_supported:
+        try:
+            return _run_once(prompt, schema, timeout=timeout, model=model,
+                             grok_bin=grok_bin, schema_flag=True)
+        except GrokRunError as exc:
+            if not schema_flag_unsupported(exc):
+                raise
+            _schema_flag_supported = False
+    return _run_once(prompt_with_inline_schema(prompt, schema), schema,
+                     timeout=timeout, model=model, grok_bin=grok_bin,
+                     schema_flag=False)
+
+
+def _run_once(prompt: str, schema: dict, *, timeout: int, model: str | None,
+              grok_bin: str, schema_flag: bool):
     with tempfile.TemporaryDirectory(prefix="subtitle-grok-") as tmp_dir:
         tmp = Path(tmp_dir)
         prompt_path = tmp / "prompt.txt"
         prompt_path.write_text(prompt, encoding="utf-8")
 
-        cmd = [
-            grok_bin,
-            "--prompt-file", str(prompt_path),
-            "--json-schema", json.dumps(schema, ensure_ascii=False),
+        cmd = [grok_bin, "--prompt-file", str(prompt_path)]
+        if schema_flag:
+            cmd.extend(["--json-schema", json.dumps(schema, ensure_ascii=False)])
+        cmd.extend([
             "--output-format", "json",
             "--max-turns", "1",
             "--no-subagents",
@@ -197,7 +246,7 @@ def run_grok_json(prompt: str, schema: dict, *, timeout: int,
             "--verbatim",
             "--tools", "",
             "--cwd", str(tmp),
-        ]
+        ])
         if model:
             cmd.extend(["-m", model])
 

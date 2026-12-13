@@ -33,7 +33,8 @@ _QUOTA_SIGNAL_RE = re.compile(
     r"\blimit reached\b|rate.?limit.?(?:error|exceeded|reached)|"
     r"quota (?:exceeded|exhausted|will reset)|exceeded your (?:current )?quota|"
     r"exhausted your (?:capacity|quota)|insufficient[_ ]quota|"
-    r"out of credits|insufficient credit", re.I)
+    r"out of credits|insufficient credit|"
+    r"not included in your (?:\w+ )?usage|buy credits", re.I)
 # Átmeneti kapacitáshiány — nem a felhasználó kerete fogyott el, egy perc múlva
 # megy tovább. Ha ilyen jel is van az üzenetben, NEM tekintjük kimerülésnek.
 _TRANSIENT_SIGNAL_RE = re.compile(

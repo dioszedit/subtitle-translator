@@ -100,12 +100,12 @@ Minden fordító- és review-ág átadja a **TRANSLATION.md**-t és a
 | `translate --provider claude` | `--append-system-prompt-file` (Claude Code) |
 | `translate --provider gemini` | `system_instruction` (Gemini API) |
 | `translate --provider codex` | Codex `exec --output-schema` |
-| `translate --provider grok` | Grok CLI `--json-schema` |
+| `translate --provider grok` | Grok CLI `--json-schema` (ha a CLI elutasítja: a séma a promptban) |
 | `translate --provider antigravity` | Antigravity CLI `--json-schema` (prompt a stdin-en) |
 | `review --provider claude` | `--append-system-prompt-file` (Claude Code) |
 | `review --provider gemini` | `system_instruction` (Gemini API) |
 | `review --provider codex` | Codex `exec --output-schema` |
-| `review --provider grok` | Grok CLI `--json-schema` |
+| `review --provider grok` | Grok CLI `--json-schema` (ha a CLI elutasítja: a séma a promptban) |
 | `review --provider antigravity` | Antigravity CLI `--json-schema` (prompt a stdin-en) |
 
 **Következmény:** ha bővíted a TRANSLATION.md-t (új szabály) vagy a glossary-t,
