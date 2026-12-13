@@ -151,6 +151,15 @@ def test_merge_song_short_lines_stay_one_line():
     assert n == 1 and out[0]["text"] == "♪ Melletted még az évszak is ♪"
 
 
+def test_merge_song_capitalized_line_is_new_song_line():
+    # A nagybetűs sor új dalsor, akkor sem vonja össze, ha a szó máshol a
+    # dalban sor közben is nagybetűvel áll (nem tulajdonnév).
+    cues = [_cue(1.0, 1.5, "♫ Miért habozol? ♫"),
+            _cue(1.5, 2.0, "♫ A szerelemben a legrosszabb az elszalasztott esély ♫"),
+            _cue(2.0, 2.4, "♫ Figyelj ♫\n♫ A szívem ♫")]
+    assert rs.merge_cues(cues, CFG, HU)[1] == 0
+
+
 def test_merge_keeps_song_and_dialogue_apart():
     cues = [_cue(1.0, 1.4, "♫ Melletted ♫"), _cue(1.4, 1.8, "ha most elmész,")]
     assert rs.merge_cues(cues, CFG, HU)[1] == 0

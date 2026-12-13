@@ -364,6 +364,11 @@ def _starts_new_sentence(text, names):
     first = re.sub(r'\W+$', '', first)
     return bool(first) and first[:1].isupper() and first not in names
 
+def _starts_lowercase(text):
+    """A cue első betűje kisbetű (a jelek, tagek és írásjelek után)."""
+    m = re.search(r'[^\W\d_]', visible(text))
+    return bool(m) and m.group().islower()
+
 def merge_cues(cues, cfg, lang, ref=None):
     """Egymást követő cue-k összevonása, ha ugyanannak a beszélőnek a folytatólagos
     mondata: az első nem mondatvégi írásjellel zárul (vagy — `ref` megadásakor —
@@ -380,8 +385,14 @@ def merge_cues(cues, cfg, lang, ref=None):
         gap = c['t0'] - a['t1']
         if gap < -0.005 or gap > cfg['max_gap'] or c['t1'] - a['t0'] > cfg['max_dur']:
             out.append(dict(c)); continue
-        cont = (not SENTENCE_END.search(visible(a['text']).strip())
-                and not _starts_new_sentence(c['text'], names))
+        if SONG_MARK.search(a['text']) and SONG_MARK.search(c['text']):
+            # Dalszövegben nincs megbízható írásjel, és a nagybetűs szavak sem
+            # tulajdonnevek: a nagybetűvel induló sor új dalsor, csak a
+            # kisbetűs folytatás vonható össze.
+            cont = _starts_lowercase(c['text'])
+        else:
+            cont = (not SENTENCE_END.search(visible(a['text']).strip())
+                    and not _starts_new_sentence(c['text'], names))
         if not cont and ref:
             ra, rb = _ref_id(a, ref), _ref_id(c, ref)
             cont = ra is not None and ra == rb
