@@ -121,6 +121,11 @@
       "en": "mother-in-law",
       "hu": "anyós",
       "context": "egy koreai jogi-misztikus sorozat kész fordítása alapján. Figyelem: a meny/vő gyakran „Mother”-nek szólítja az anyóst — ilyenkor „anyám”/„mama”, nem „anyós”"
+    },
+    {
+      "en": "young lady",
+      "hu": "kisasszony",
+      "context": "아가씨; a személyzet vagy idősebb így szólít/említ egy (gazdag) fiatal nőt"
     }
   ],
   "place_names": [
@@ -173,6 +178,11 @@
       "en": "Hongik University",
       "hu": "Hongik Egyetem",
       "context": "szöuli egyetem — egy koreai egyetemi romantikus sorozat glossaryja alapján"
+    },
+    {
+      "en": "Han River",
+      "hu": "Han folyó",
+      "context": "Szöul folyója; „a Han folyó partja”"
     }
   ],
   "character_names": [
@@ -237,6 +247,41 @@
       "en": "soju",
       "hu": "soju",
       "context": "koreai szeszes ital; kisbetűvel, változatlanul, kötőjel nélkül ragozva (sojut, sojuval) — egy koreai egyetemi romantikus sorozat glossaryja alapján"
+    },
+    {
+      "en": "(This drama is a work of fiction.)",
+      "hu": "[A sorozat a képzelet szüleménye.]",
+      "context": "rész eleji kártya, szinte minden koreai sorozatban; mindig azonos szöveggel"
+    },
+    {
+      "en": "(Also, children and animals were filmed under production guidelines.)",
+      "hu": "[A gyerekek és az állatok szereplése / az előírások szerint történt.]",
+      "context": "rész eleji kártya, szinte minden koreai sorozatban; mindig azonos szöveggel"
+    },
+    {
+      "en": "ramyeon",
+      "hu": "ramyeon",
+      "context": "koreai instant tészta; átírva, dőlt betű nélkül, ragozva: ramyeont"
+    },
+    {
+      "en": "Columbarium",
+      "hu": "urnatemető",
+      "context": "urnás temetkezési hely (봉안당), gyakori gyászjelenetekben"
+    },
+    {
+      "en": "nursing hospital",
+      "hu": "ápolási otthon",
+      "context": "요양병원; idős, demens betegek ellátóhelye"
+    },
+    {
+      "en": "Social Security number",
+      "hu": "személyi azonosító szám",
+      "context": "a koreai személyi szám (주민등록번호); nem „társadalombiztosítási szám”"
+    },
+    {
+      "en": "voice phishing",
+      "hu": "telefonos csalás",
+      "context": "보이스피싱; telefonos átverés"
     }
   ],
   "phrases": [

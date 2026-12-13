@@ -111,6 +111,16 @@
       "en": "Vice Chairman",
       "hu": "alelnök",
       "context": "부회장; a Chairman alakjából. Döntés (2026-10): a koreai céges/jogi terminológia egységesítésére."
+    },
+    {
+      "en": "Secretary",
+      "hu": "titkár",
+      "context": "비서; névvel „X titkár”"
+    },
+    {
+      "en": "Reporter",
+      "hu": "riporter",
+      "context": "기자; névvel „X riporter”"
     }
   ],
   "place_names": [],
@@ -294,6 +304,56 @@
       "en": "wedding hall",
       "hu": "esküvői terem",
       "context": "koreai bérelhető esküvői terem (웨딩홀), ahol a szertartás és a lakoma is zajlik — egy koreai egyetemi romantikus sorozat glossaryja alapján"
+    },
+    {
+      "en": "drama",
+      "hu": "sorozat",
+      "context": "tévédrámára utalva (a sorozaton belül is) „sorozat”, nem „dráma”"
+    },
+    {
+      "en": "kiss scene",
+      "hu": "csókjelenet",
+      "context": "forgatási kifejezés"
+    },
+    {
+      "en": "extra",
+      "hu": "statiszta",
+      "context": "forgatáson: statiszta"
+    },
+    {
+      "en": "fan meeting",
+      "hu": "rajongói találkozó",
+      "context": "팬미팅"
+    },
+    {
+      "en": "anti-fan",
+      "hu": "gyűlölködő rajongó",
+      "context": "안티팬; nem „antirajongó”"
+    },
+    {
+      "en": "girl group",
+      "hu": "lányegyüttes",
+      "context": "K-pop; nem „lánycsapat”"
+    },
+    {
+      "en": "wrap party",
+      "hu": "záróbuli",
+      "context": "forgatás végi buli (종방연)"
+    },
+    {
+      "en": "stylist",
+      "hu": "stylist",
+      "context": "sztárok stylistja; angolul marad"
+    },
+    {
+      "en": "Celebrity Syndrome",
+      "hu": "sztárbetegség",
+      "context": "연예인병; gúnyos minősítés"
+    },
+    {
+      "en": "heiress",
+      "hu": "örökösnő",
+      "context": "chaebol-örökösnő"
     }
   ],
   "phrases": [
