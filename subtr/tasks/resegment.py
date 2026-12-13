@@ -134,6 +134,21 @@ def _tags_balanced(line):
         depth[name] = depth.get(name, 0) + (-1 if close else 1)
     return all(v == 0 for v in depth.values())
 
+# Fordítói megjegyzés-sor a cue végén („(*klasszikus hangszerek)”, gyakran dőlten,
+# a cue-t záró taggel). A kártyához hasonlóan külön sorban marad — de alul.
+NOTE_LINE_RE = re.compile(
+    r'^' + _LEAD_FMT + r'\(\*[^()]*\)(?:\s*</[^>]+>)*\s*$')
+
+def is_note_line(line):
+    return bool(NOTE_LINE_RE.match(line))
+
+def split_trailing_notes(lines):
+    """(többi sor, a cue végén álló megjegyzés-sorok)."""
+    k = len(lines)
+    while k > 0 and is_note_line(lines[k - 1]):
+        k -= 1
+    return lines[:k], lines[k:]
+
 def split_cards(lines):
     """(kártyasorok, többi sor) — a kártya sorrendje megmarad."""
     return ([l for l in lines if is_card_line(l)],
@@ -223,6 +238,15 @@ def reflow_cue(text, max_chars, max_lines, lang, allow_split):
     A teljes soros [kártya] nem kerül a beszéd sorába: külön sorban, felül marad,
     és nem számít bele a max_lines-ba; csak a többi szöveg tördelődik."""
     lines = text.split('\n')
+    rest, notes = split_trailing_notes(lines)
+    if notes:
+        if not rest:
+            return None, [], False                  # csupa megjegyzés: érintetlen
+        new, flags, _ = reflow_cue('\n'.join(rest), max_chars, max_lines,
+                                   lang, False)
+        out = '\n'.join((new if new is not None else '\n'.join(rest)).split('\n') + notes)
+        # megjegyzéses cue-t nem bontunk időben (a megjegyzés a jelölt szóhoz tartozik)
+        return (None if out == text else out), flags, False
     cards, body = split_cards(lines)
     if cards and body and lines[:len(cards)] != cards and \
             not all(_tags_balanced(l) for l in cards):
@@ -335,8 +359,8 @@ def _join_texts(a, b, max_chars, max_lines, lang):
     la, lb = a.split('\n'), b.split('\n')
     if is_dialogue(la) or is_dialogue(lb):
         return None
-    if any(is_card_line(l) for l in la + lb):
-        return None                      # képernyőfelirat-kártya: külön marad
+    if any(is_card_line(l) or is_note_line(l) for l in la + lb):
+        return None                      # kártya / fordítói megjegyzés: külön marad
     flat_a, flat_b = ' '.join(x.strip() for x in la), ' '.join(x.strip() for x in lb)
     pa, ia, sa = _strip_outer_tag(flat_a)
     pb, ib, sb = _strip_outer_tag(flat_b)

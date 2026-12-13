@@ -68,6 +68,9 @@ Paraméterek (alapérték): `--max-chars 42`, `--max-lines 2`, `--target-cps 17`
   kártyás cue-t a `--split` nem bont, és a merge sem von össze mással. Ha a felülre
   viendő kártyasor a cue nyitó/záró tagjét hordozza (`[Hely]</i>` egy dőlt cue végén),
   a cue érintetlen marad, `card-tag-order` flaggel (a tagek sorrendje felborulna).
+  A cue végén álló fordítói megjegyzés-sor (`(*klasszikus hangszerek)`, dőlten is)
+  ugyanígy külön sorban marad, de **alul**; nem számít bele a `max-lines`-ba, a
+  `--split` nem bontja, a merge és a postmerge nem vonja a beszéd sorába.
 - **--split** (opcionális) — a flag-elt, egyszereplős, túl hosszú cue-kat több
   egymást követő cue-ra bontja, az időt a karakterszámmal arányosan osztva
   (`min-dur`/`min-gap` védelemmel; ha az idő ehhez kevés, a cue-t inkább

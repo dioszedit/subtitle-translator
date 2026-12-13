@@ -8,7 +8,8 @@
    - együtt legfeljebb --max-chars (42) karakter,
    - nem dalszöveg (♪ / ♫),
    - nem két mondat (nincs a cue belsejében . ! ? … utáni folytatás),
-   - nem párbeszéd (- A / – A, dőlt <i>- A is), és nem két külön [kártya] sor.
+   - nem párbeszéd (- A / – A, dőlt <i>- A is), és nem két külön [kártya] sor,
+   - a második sor nem fordítói megjegyzés („(*…)”).
    (A szabály a felhasználó kézi javításaiból: Her Willing Subject 1–5. rész.)
 
 Használat:  python addons/resegment-post/postmerge.py "output/Sorozat - S01E07.hun"
@@ -83,6 +84,7 @@ def overlaps(cues):
     return {(round(a[0], 3), round(b[0], 3)) for a, b in zip(tl, tl[1:]) if b[0] < a[1]}
 
 
+NOTE = re.compile(r'^\(\*[^()]*\)$')
 SENT_INSIDE = re.compile(r'[.!?…]["”»)]?\s+\S')
 
 
@@ -97,6 +99,8 @@ def can_unbreak(lines, max_chars):
     if any(TAGS.sub('', l).lstrip().startswith(('-', '–', '—')) for l in lines):
         return False
     if is_card(lines[:1]) or is_card(lines[1:]):   # kártya sor + bármi: két sor marad
+        return False
+    if NOTE.match(TAGS.sub('', lines[1]).strip()):  # fordítói megjegyzés: külön sor
         return False
     if SENT_INSIDE.search(joined):
         return False

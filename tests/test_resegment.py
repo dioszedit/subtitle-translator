@@ -346,3 +346,17 @@ def test_reflow_does_not_move_card_carrying_cue_closing_tag():
         "<i>[Hely]\nEz egy elég hosszú belső hang szöveg, ami folytatódik még\negy kicsit.</i>",
         42, 2, HU, True)
     assert new.split("\n")[0] == "<i>[Hely]" and new.endswith("</i>") and flags == []
+
+
+def test_reflow_keeps_translator_note_on_own_last_line():
+    text = ("Őt csak az erhu meg a guzheng* érdekli. Mit tudhat ő arról, mi a menő?\n"
+            "<i>(*klasszikus hangszerek)</i>")
+    new, flags, need_split = rs.reflow_cue(text, 42, 2, HU, True)
+    lines = new.split("\n")
+    assert lines[-1] == "<i>(*klasszikus hangszerek)</i>" and len(lines) == 3
+    assert all(len(l) <= 42 for l in lines[:-1]) and need_split is False
+
+
+def test_merge_does_not_join_translator_note():
+    cues = [_cue(1.0, 1.4, "Királybomba*!\n<i>(*verhetetlen lap)</i>"), _cue(1.4, 1.8, "nyertem")]
+    assert rs.merge_cues(cues, CFG, HU)[1] == 0
