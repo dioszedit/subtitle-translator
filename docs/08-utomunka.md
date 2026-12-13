@@ -178,6 +178,56 @@ kell (`addons/hardsub-cover`, `/hardsub` skill); a sima SRT-sáv mellette
 tartaléknak jó (alapértelmezett jelölés nélkül). Részletek:
 [`addons/mkv-subs/README.md`](../addons/mkv-subs/README.md).
 
+## Meglévő magyar felirat lektorálása
+
+A pipeline nemcsak a saját fordítását tudja átnézni. Ha egy sorozathoz már van
+magyar felirat — egy régebbi, más programmal készült fordítás, vagy egy máshonnan
+kapott felirat —, a **fordítási lépés kimarad**, a többi ugyanúgy fut rajta:
+
+1. **Előkészítés:** a forrásnyelvi felirat az `input/` mappába kerül
+   (`Sorozat - S01E01.eng.srt`), a meglévő magyar az `output/` mappába
+   (`Sorozat - S01E01.hun.srt`). A kettőnek **feliratról feliratra egyeznie kell**
+   (ugyanannyi felirat, ugyanabban a sorrendben), mert a review sorszám szerint
+   párosítja őket. `.vtt` fájlnál előbb a
+   [vtt-import](01-telepites.md#meglévő-fordítás-átvétele-vtt-import) kell.
+   Az eredeti magyar fájlról érdemes egy másolatot félretenni, hogy a végén
+   össze lehessen vetni.
+2. **Szójegyzék és regiszter:** a szójegyzéket a kész magyar feliratból lehet
+   kinyerni ([*Szójegyzék bővítése*](03-szojegyzek.md#szójegyzék-bővítése)). A
+   tegezés/magázás regiszterét érdemes az **eredeti nyelvű sávból** (pl. kínai,
+   koreai) felépíteni, nem a meglévő magyarból: a régi fordítás regiszterhibái
+   különben átöröklődnek. Ha a videóban van ilyen felirat-sáv, az
+   `addons/mkv-subs` kicsomagolja.
+3. **Review és javítás:** ugyanúgy, mint a saját fordításnál —
+   [5. fejezet](05-review.md), majd a fenti *Review-hibák javítása*. Két
+   különböző provider review-ja többet talál, mint egyé, de a javaslatokat itt is
+   szűrni kell: a lektor is téved (például egy régebbi regiszterre hivatkozva).
+4. **Utómunka:** egységesség a részek között (`subtr.py consistency`), a
+   részhatárok és visszaemlékezések egyeztetése, végül a szegmentálás.
+
+### Mit várhatsz — egy mérés
+
+Egy 24 részes kínai sorozat korábbi (a pipeline első változatával készült)
+fordításán a teljes utómunka ezt hozta:
+
+- a 14 003 feliratból **1 794 változott tartalmilag (12,8%)** — ebből a
+  legtöbb stílus (természetesebb magyar), tegezés/magázás (kb. 430 felirat, főleg
+  veszekedés-jelenetek, amelyek a régi fordításban magázva szóltak) és a dalszöveg
+  egységesítése (a főcímdalnak két különböző fordítása volt); kb. 210
+  félrefordítás és 90 nyelvtani hiba;
+- további 1 508 felirat csak formailag változott (dőlt betű, `♫` jelölés,
+  címkártya);
+- a 42 karakternél hosszabb sorok száma **4 546-ról 544-re** csökkent (a régi
+  fordításban sok volt az egyetlen, 80–110 karakteres sor);
+- a túl gyors feliratok (17 karakter/mp fölött) száma csak kicsit csökkent
+  (2 298 → 2 005): ezen a tördelés nem segít, ahhoz rövidebb szöveg kellene.
+
+A tanulság: a régi fordítás alapja jó volt (a feliratok 87%-a tartalmilag
+maradt), a hibák viszont nem szétszórtan, hanem **típusonként** jelentkeztek —
+pontosan ott, ahol a regiszter, a szójegyzék és a részek közti összevetés segít.
+Ami a végén nyitva maradt, az főleg olyan sor, ahol a feliratból nem derül ki,
+ki beszél kihez: ezt csak a videón lehet eldönteni.
+
 ---
 
 [← 7. Gemini: modellek, limitek, kvóta](07-gemini-kvota.md) · [Tartalomjegyzék](README.md) · [9. Tippek →](09-tippek.md)

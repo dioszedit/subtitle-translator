@@ -13,8 +13,9 @@
 > (`.eng`, `.ger`, `.kor`, …); the **target language is fixed to Hungarian** — the
 > prompts are written in Hungarian and this is a design decision, not a
 > parameter. Add-ons cover new-series setup from the TMDB API, SDH pre- and post-cleaning,
-> WebVTT import and subtitle-track extraction from video. ~450 tests, no network
-> in the test suite. The full documentation is in Hungarian, split into chapters
+> WebVTT import and subtitle-track extraction from video. The same chain can
+> also review an existing Hungarian translation (the translate step is skipped). ~1100
+> tests, no network in the test suite. The full documentation is in Hungarian, split into chapters
 > in [`docs/`](docs/README.md). MIT licensed; most of the code was written with AI
 > assistants under human direction — see
 > [*Hogyan készült*](docs/10-fejlesztes.md#hogyan-készült--ai-asszisztált-fejlesztés).
@@ -31,6 +32,12 @@ ehhez igazodnak — részletek: [*Forrásnyelv*](docs/04-forditas.md#forrásnyel
 **Tipikus use-case:** sorozat-feliratok fordítása (pl. koreai és más ázsiai drámák),
 ahol fontos a karakterek, megszólítások és kulturális kifejezések konzisztens
 kezelése — de a keretrendszer bármilyen videó/film/sorozat-felirathoz használható.
+
+**Meglévő magyar felirat lektorálására is használható:** a fordítási lépés
+kimarad, a review, a javítás és az utómunka ugyanúgy fut. Egy 24 részes sorozat
+korábbi fordításán a feliratok 12,8%-a javult tartalmilag (főleg tegezés/magázás
+és egységesség), a 42 karakternél hosszabb sorok száma 4 546-ról 544-re
+csökkent — részletek: [*Meglévő magyar felirat lektorálása*](docs/08-utomunka.md#meglévő-magyar-felirat-lektorálása).
 
 > **AI-asszisztált projekt, MIT licenc.** A kód túlnyomó része Claude Code-dal
 > (részben Codex CLI-vel és Grok Build-del) készült, emberi irányítás és

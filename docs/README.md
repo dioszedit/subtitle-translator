@@ -65,6 +65,8 @@ A fejezetek sorban olvasva végigvezetnek a telepítéstől az utómunkáig; min
       - [4. Végső kézi lektorálás](08-utomunka.md#4-végső-kézi-lektorálás)
       - [Opcionális: egységesség a részek között — subtr.py consistency](08-utomunka.md#opcionális-egységesség-a-részek-között--subtrpy-consistency)
       - [Opcionális: a kész felirat az MKV-ba](08-utomunka.md#opcionális-a-kész-felirat-az-mkv-ba)
+   - [Meglévő magyar felirat lektorálása](08-utomunka.md#meglévő-magyar-felirat-lektorálása)
+      - [Mit várhatsz — egy mérés](08-utomunka.md#mit-várhatsz--egy-mérés)
 9. **[Tippek](09-tippek.md)** — gyakorlati tanácsok
    - [Tippek](09-tippek.md#tippek)
 10. **[Fejlesztés és háttér](10-fejlesztes.md)** — fejlesztőknek: tesztek, commit előtti szűrő, a dokumentáció karbantartása; mindenkinek: hogyan készült
