@@ -221,6 +221,46 @@
       "en": "top scholar",
       "hu": "első helyezett",
       "context": "狀元(郎), a palotavizsga első helyezettje; éljenzésben „Éljen az első helyezett!”. 1 sorozat."
+    },
+    {
+      "en": "Zhuangyuan",
+      "hu": "zhuangyuan",
+      "context": "状元; a palotavizsga első helyezettje; kisbetűvel"
+    },
+    {
+      "en": "Bangyan",
+      "hu": "bangyan",
+      "context": "榜眼; a palotavizsga második helyezettje; kisbetűvel"
+    },
+    {
+      "en": "Left Chancellor",
+      "hu": "bal oldali kancellár",
+      "context": "左相; a két kancellár közül a bal oldali"
+    },
+    {
+      "en": "Right Chancellor",
+      "hu": "jobb oldali kancellár",
+      "context": "右相; a két kancellár közül a jobb oldali"
+    },
+    {
+      "en": "Supreme Court",
+      "hu": "Legfőbb Törvényszék",
+      "context": "大理寺; NE „Legfelsőbb Bíróság” (modern hangzású)"
+    },
+    {
+      "en": "Military Governor",
+      "hu": "katonai kormányzó",
+      "context": "节度使; NEM azonos a Governor (刺史) címmel"
+    },
+    {
+      "en": "Prefect",
+      "hu": "prefektus",
+      "context": "府尹/知府; a prefektúra vezetője; NE keverd a Magistrate = elöljáró szóval"
+    },
+    {
+      "en": "late Emperor",
+      "hu": "néhai császár",
+      "context": "先皇"
     }
   ],
   "place_names": [],
@@ -464,6 +504,146 @@
       "en": "imperial preceptor",
       "hu": "birodalmi tanácsadó",
       "context": "国师 — az uralkodó tanácsadója, rangos udvari tisztség"
+    },
+    {
+      "en": "Provincial Exam",
+      "hu": "tartományi vizsga",
+      "context": "乡试; a császári vizsga első, tartományi fordulója"
+    },
+    {
+      "en": "Metropolitan Exam",
+      "hu": "fővárosi vizsga",
+      "context": "会试; a császári vizsga második, fővárosi fordulója (a palotavizsga előtt)"
+    },
+    {
+      "en": "Special Exam",
+      "hu": "rendkívüli vizsga",
+      "context": "恩科; soron kívül meghirdetett vizsga"
+    },
+    {
+      "en": "Triple First",
+      "hu": "hármas győzelem",
+      "context": "三元及第; mindhárom forduló (jieyuan, huiyuan, zhuangyuan) megnyerése"
+    },
+    {
+      "en": "Jieyuan",
+      "hu": "jieyuan",
+      "context": "解元; a tartományi vizsga első helyezettje; kisbetűvel"
+    },
+    {
+      "en": "Huiyuan",
+      "hu": "huiyuan",
+      "context": "会元; a fővárosi vizsga első helyezettje; kisbetűvel"
+    },
+    {
+      "en": "Jinshi",
+      "hu": "jinshi",
+      "context": "进士; a császári vizsgán szerzett fokozat; kisbetűvel"
+    },
+    {
+      "en": "memorial",
+      "hu": "felterjesztés",
+      "context": "奏折; hivatalos beadvány a császárhoz"
+    },
+    {
+      "en": "colleague",
+      "hu": "hivataltárs",
+      "context": "同僚; NE „kolléga”"
+    },
+    {
+      "en": "imperial physician",
+      "hu": "udvari orvos",
+      "context": "太医"
+    },
+    {
+      "en": "imperial seal",
+      "hu": "császári pecsét",
+      "context": "玉玺"
+    },
+    {
+      "en": "phoenix seal",
+      "hu": "főnixpecsét",
+      "context": "凤印; a császárné pecsétje"
+    },
+    {
+      "en": "edict of self-reproach",
+      "hu": "bűnbánó ediktum",
+      "context": "罪己诏; az uralkodó önvádló rendelete"
+    },
+    {
+      "en": "caning",
+      "hu": "botozás",
+      "context": "杖刑; testi fenyítés"
+    },
+    {
+      "en": "execution of nine clans",
+      "hu": "a kilenc nemzetség kiirtása",
+      "context": "诛九族; a legsúlyosabb büntetés"
+    },
+    {
+      "en": "death by a thousand cuts",
+      "hu": "ezer vágás halála",
+      "context": "凌迟"
+    },
+    {
+      "en": "white silk",
+      "hu": "fehér selyem",
+      "context": "白绫; kegyelemből felkínált öngyilkossági mód (felakasztás)"
+    },
+    {
+      "en": "poisoned wine",
+      "hu": "méregpohár",
+      "context": "鸩酒; kegyelemből felkínált öngyilkossági mód"
+    },
+    {
+      "en": "Three Letters",
+      "hu": "Három Levél",
+      "context": "三书; házassági szertartásrend (Három Levél, Hat Szertartás)"
+    },
+    {
+      "en": "Six Rites",
+      "hu": "Hat Szertartás",
+      "context": "六礼; házassági szertartásrend (Három Levél, Hat Szertartás)"
+    },
+    {
+      "en": "joined-cup wine",
+      "hu": "a nászkupa bora",
+      "context": "合卺; a nászkupa szertartása"
+    },
+    {
+      "en": "Memorial Tablet",
+      "hu": "sírtábla",
+      "context": "牌位; az elhunyt nevét viselő emléktábla"
+    },
+    {
+      "en": "Spirit Tablet",
+      "hu": "sírtábla",
+      "context": "牌位; azonos a Memorial Tablettel; NE „szellemtábla”"
+    },
+    {
+      "en": "Book of Rites",
+      "hu": "Szertartások könyve",
+      "context": "礼记; konfuciánus klasszikus"
+    },
+    {
+      "en": "Book of Documents",
+      "hu": "Írások könyve",
+      "context": "尚书; konfuciánus klasszikus"
+    },
+    {
+      "en": "Zuo Commentary",
+      "hu": "Zuo-kommentár",
+      "context": "左传; konfuciánus klasszikus"
+    },
+    {
+      "en": "The Nine Chapters on the Mathematical Art",
+      "hu": "Kilenc fejezet a matematika művészetéről",
+      "context": "九章算术; klasszikus kínai matematikai mű"
+    },
+    {
+      "en": "inkstone",
+      "hu": "tusdörzsölő",
+      "context": "砚台; az írástudó négy kincsének egyike"
     }
   ],
   "phrases": [
@@ -486,6 +666,16 @@
       "en": "my esteemed ministers",
       "hu": "tisztelt minisztereim",
       "context": "az uralkodó az udvarhoz szól. 1 sorozat."
+    },
+    {
+      "en": "receive the decree",
+      "hu": "fogadd a császári rendeletet",
+      "context": "接旨; a hírnök felszólítása a rendelet felolvasása előtt"
+    },
+    {
+      "en": "I accept the decree.",
+      "hu": "Engedelmeskedem a parancsnak.",
+      "context": "臣接旨; a rendelet elfogadása"
     }
   ]
 }

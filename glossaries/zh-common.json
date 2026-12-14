@@ -279,6 +279,21 @@
       "en": "New Year's Day",
       "hu": "újév napja",
       "context": "春节/新年 — a holdújév első napja (vö. „New Year's Eve” = óév estéje)"
+    },
+    {
+      "en": "li",
+      "hu": "li",
+      "context": "里; kínai hosszmérték: „three li” → „három li”"
+    },
+    {
+      "en": "sworn sister",
+      "hu": "fogadott nővér",
+      "context": "结拜姐妹; a sworn brothers női párja"
+    },
+    {
+      "en": "Shangsi Festival",
+      "hu": "Shangsi-ünnep",
+      "context": "上巳节; tavaszi ünnep"
     }
   ],
   "phrases": [
@@ -331,6 +346,11 @@
       "en": "The rituals are complete!",
       "hu": "A szertartás véget ért!",
       "context": "kínai esküvői szertartás zárómondata"
+    },
+    {
+      "en": "A thing is priced high if it is rare.",
+      "hu": "Ami ritka, az drága.",
+      "context": "物以稀为贵; szólás"
     }
   ]
 }
