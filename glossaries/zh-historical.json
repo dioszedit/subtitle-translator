@@ -261,6 +261,21 @@
       "en": "late Emperor",
       "hu": "néhai császár",
       "context": "先皇"
+    },
+    {
+      "en": "Her Majesty",
+      "hu": "Őfelsége",
+      "context": "női uralkodóról (császárné, királyné) harmadik személyben"
+    },
+    {
+      "en": "Heir Apparent",
+      "hu": "trónörökös",
+      "context": "世子; hercegi vagy királyi örökös"
+    },
+    {
+      "en": "Princess Consort",
+      "hu": "hercegné",
+      "context": "王妃; herceg vagy király felesége"
     }
   ],
   "place_names": [],

@@ -294,6 +294,21 @@
       "en": "Shangsi Festival",
       "hu": "Shangsi-ünnep",
       "context": "上巳节; tavaszi ünnep"
+    },
+    {
+      "en": "knockout incense",
+      "hu": "kábító füstölő",
+      "context": "迷香; altató, kábító füstölő"
+    },
+    {
+      "en": "ambergris",
+      "hu": "ambra",
+      "context": "龙涎香; illatszer"
+    },
+    {
+      "en": "martial skill",
+      "hu": "harcművészet",
+      "context": "武功; harci képesség"
     }
   ],
   "phrases": [
@@ -351,6 +366,11 @@
       "en": "A thing is priced high if it is rare.",
       "hu": "Ami ritka, az drága.",
       "context": "物以稀为贵; szólás"
+    },
+    {
+      "en": "internal strife",
+      "hu": "belső viszály",
+      "context": "内乱; belső politikai viszály"
     }
   ]
 }
