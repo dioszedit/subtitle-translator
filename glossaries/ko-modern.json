@@ -354,6 +354,51 @@
       "en": "heiress",
       "hu": "örökösnő",
       "context": "chaebol-örökösnő"
+    },
+    {
+      "en": "Standards and Practices",
+      "hu": "műsorfelügyelet",
+      "context": "a tévécsatorna műsorfelügyeleti (tartalomellenőrző) részlege (심의실)"
+    },
+    {
+      "en": "survival show",
+      "hu": "túlélőshow",
+      "context": "kieséses versenyműsor; ragozva „túlélőshow-ban”, „túlélőshow-val”"
+    },
+    {
+      "en": "green room",
+      "hu": "öltöző",
+      "context": "a fellépők várakozó-, öltözőhelyisége színházban, tévéstúdióban (대기실)"
+    },
+    {
+      "en": "head writer",
+      "hu": "vezető forgatókönyvíró",
+      "context": "tévéműsor, sorozat vezető írója (메인 작가)"
+    },
+    {
+      "en": "taping",
+      "hu": "felvétel",
+      "context": "tévéműsor rögzítése; „taping day” = „a felvétel napja”"
+    },
+    {
+      "en": "fan club president",
+      "hu": "a rajongói klub elnöke",
+      "context": "birtokos alakban: „X rajongói klubjának elnöke”"
+    },
+    {
+      "en": "punchline",
+      "hu": "csattanó",
+      "context": "a poén, a vicc csattanója (오도시, 펀치라인)"
+    },
+    {
+      "en": "insurance policy",
+      "hu": "biztosítási kötvény",
+      "context": "biztosítási okirat; képi szövegben is"
+    },
+    {
+      "en": "social phobia and panic disorder",
+      "hu": "szociális fóbia és pánikbetegség",
+      "context": "pszichiátriai diagnózis (대인 기피증, 공황 장애)"
     }
   ],
   "phrases": [
@@ -361,6 +406,11 @@
       "en": "I object.",
       "hu": "Tiltakozom.",
       "context": "tárgyalótermi formula — egy koreai jogi-misztikus sorozat glossaryja alapján"
+    },
+    {
+      "en": "team dinner",
+      "hu": "céges vacsora",
+      "context": "munkahelyi közös vacsora (회식), mint a „company dinner”"
     }
   ]
 }

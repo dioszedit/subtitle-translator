@@ -183,6 +183,16 @@
       "en": "Han River",
       "hu": "Han folyó",
       "context": "Szöul folyója; „a Han folyó partja”"
+    },
+    {
+      "en": "Dongdaemun",
+      "hu": "Dongdaemun",
+      "context": "szöuli városrész és piac; nem fordítjuk"
+    },
+    {
+      "en": "Hongdae",
+      "hu": "Hongdae",
+      "context": "szöuli egyetemi-szórakozónegyed (Hongik Egyetem környéke); nem fordítjuk"
     }
   ],
   "character_names": [
@@ -282,6 +292,11 @@
       "en": "voice phishing",
       "hu": "telefonos csalás",
       "context": "보이스피싱; telefonos átverés"
+    },
+    {
+      "en": "rock-paper-scissors",
+      "hu": "kő-papír-olló",
+      "context": "가위바위보; felkiáltásként „Kő, papír, olló!”"
     }
   ],
   "phrases": [
@@ -289,6 +304,31 @@
       "en": "soulmate",
       "hu": "lelki társ",
       "context": "az ideális (szerelmi) társ; NE „lélektárs”. Döntés (2026-10)."
+    },
+    {
+      "en": "Thank you for the food.",
+      "hu": "Köszönjük az ételt.",
+      "context": "étkezés előtti udvariassági fordulat (잘 먹겠습니다); egyes számban „Köszönöm az ételt.”"
+    },
+    {
+      "en": "Enjoy your meal.",
+      "hu": "Jó étvágyat!",
+      "context": "felszolgáláskor, kínáláskor (맛있게 드세요)"
+    },
+    {
+      "en": "Get home safely.",
+      "hu": "Jó utat hazafelé!",
+      "context": "búcsúzáskor (조심히 가세요 / 조심히 들어가세요)"
+    },
+    {
+      "en": "Cheers",
+      "hu": "Egészségünkre!",
+      "context": "koccintáskor (건배 / 짠)"
+    },
+    {
+      "en": "Bottoms up",
+      "hu": "Fenékig!",
+      "context": "ivásra biztatás (원샷)"
     }
   ]
 }
