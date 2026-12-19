@@ -28,7 +28,8 @@ Mit csinál:
     (a --no-default felülírja);
   - a borítóképet mellékletként őrzi meg (nem lesz belőle második videósáv);
   - csere előtt ellenőrzi az új fájlt (videó-, hang-, mellékletsávok száma,
-    hossz, az új sáv helye és jelölése); hibánál az eredeti érintetlen marad,
+    hossz, az új sáv helye és jelölése, a feliratok a hozzájuk tartozó képnél
+    vannak-e a fájlban); hibánál az eredeti érintetlen marad,
     ideiglenes fájl nem marad hátra; több fájlnál egy hibás nem állítja le a
     többit.
 
@@ -274,6 +275,51 @@ def check_mux(before, after, keep, pos, track, default):
     return problems
 
 
+MAX_OFFSET = 10.0  # ennyi mp-re lehet egy felirat a hozzá tartozó kép/hang helyétől a fájlban
+
+
+def misplaced(packets, sub_index, ref_indexes, limit=MAX_OFFSET):
+    """Hány felirat áll rossz helyen a fájlban. packets: (sáv, pts, bájtpozíció).
+
+    A lejátszó sorban olvas: ha a feliratok pl. mind a fájl végére kerülnek, a
+    sáv hiánytalannak látszik, mégsem jelenik meg semmi. A mérce az addig
+    kiírt kép/hang ideje; a videó vége utáni felirat a végéhez mérve jó."""
+    end = max((t for i, t, _ in packets if i in ref_indexes), default=None)
+    if end is None:
+        return 0
+    now, bad = 0.0, 0
+    for i, t, _ in sorted(packets, key=lambda p: p[2]):
+        if i in ref_indexes:
+            now = max(now, t)
+        elif i == sub_index and abs(min(t, end) - now) > limit:
+            bad += 1
+    return bad
+
+
+def read_packets(ffprobe, path):
+    """A fájl összes csomagja: [(sávindex, pts mp-ben, bájtpozíció)]."""
+    out = []
+    for p in ffprobe_json(path, "packet=stream_index,pts_time,pos", tool=ffprobe).get("packets", []):
+        try:
+            out.append((int(p["stream_index"]), float(p["pts_time"]), int(p["pos"])))
+        except (KeyError, ValueError):   # nincs időbélyege vagy pozíciója
+            continue
+    return out
+
+
+def check_interleave(ffprobe, path, after, pos):
+    """Az új feliratsáv csomagjainak helye -> problémák listája."""
+    streams = after.get("streams", [])
+    refs = {s["index"] for s in streams if s.get("codec_type") in ("video", "audio") and not is_cover(s)}
+    sub_index = subtitles(after)[pos]["index"]
+    packets = read_packets(ffprobe, path)
+    total = sum(1 for p in packets if p[0] == sub_index)
+    if not total:
+        return ["az új sávban egyetlen felirat sincs"]
+    bad = misplaced(packets, sub_index, refs)
+    return [f"{bad}/{total} felirat rossz helyen van a fájlban, a lejátszó nem jelenítené meg"] if bad else []
+
+
 def embed(mkv: Path, sub: Path, track: Track, default: bool):
     """A feliratfájl beágyazása az mkv-ba. -> a megtartott, azonos nyelvű, nem
     általunk betett sávok leírása (tájékoztatáshoz). Hibánál Fail; az eredeti
@@ -289,7 +335,9 @@ def embed(mkv: Path, sub: Path, track: Track, default: bool):
             r = run_tool(cmd)
         if r.returncode:
             raise Fail(f"ffmpeg hiba: {(r.stderr or '').strip()[-300:]}")
-        problems = check_mux(before, probe(ffprobe, tmp), keep, pos, track, default)
+        after = probe(ffprobe, tmp)
+        problems = (check_mux(before, after, keep, pos, track, default)
+                    or check_interleave(ffprobe, tmp, after, pos))
         if problems:
             raise Fail("a muxolt fájl hibás, az eredetit nem cseréltem: " + "; ".join(problems))
         try:

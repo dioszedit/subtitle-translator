@@ -126,7 +126,9 @@ python3 addons/mkv-subs/embed_subs.py "Season 01/Sorozat - S01E01.srt" --lang ko
   helyett állóképet mutathatott; az ilyen fájlt a parancs újrafuttatása
   helyreteszi.)
 - **Biztonság:** csere előtt ellenőrzi az új fájlt (videó-, hang- és
-  mellékletsávok száma, hossz, az új sáv helye és jelölése); hibánál az
+  mellékletsávok száma, hossz, az új sáv helye és jelölése, és hogy a feliratok
+  a hozzájuk tartozó képnél vannak-e a fájlban — különben a lejátszó nem
+  mutatná őket); hibánál az
   eredeti érintetlen marad, ideiglenes fájl nem marad hátra. Több fájlnál egy
   hibás rész nem állítja le a többit.
 - A `.clean`/`.merge` és hasonló köztes változatot előbb nevezd át a

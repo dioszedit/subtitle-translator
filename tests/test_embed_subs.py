@@ -375,3 +375,33 @@ def test_embed_real_ffmpeg_keeps_and_repairs_cover(tmp_path, monkeypatch):
     if shape()[0] == 2:      # ffmpeg-verziótól függ, elrontja-e
         assert emb.main([str(srt), "--default"]) == 0
     assert shape() == (1, 1, 1, 1) and cover_bytes() == jpg.read_bytes()
+
+
+# ── a feliratok helye a fájlban ─────────────────────────────────────────────
+
+def packets(sub_at_end):
+    """100 mp kép (0. sáv) és 10 felirat (2. sáv), jó helyen vagy mind a végén."""
+    out = [(0, float(t), t * 100) for t in range(100)]
+    return out + [(2, t + 0.5, 20000 + t if sub_at_end else t * 100 + 50) for t in range(0, 100, 10)]
+
+
+def test_misplaced_detects_subtitles_at_end_of_file():
+    assert emb.misplaced(packets(False), 2, {0}) == 0
+    assert emb.misplaced(packets(True), 2, {0}) == 9       # csak az utolsó van a helyén
+    assert emb.misplaced(packets(False) + [(2, 500.0, 99999)], 2, {0}) == 0   # a videó vége utáni felirat
+
+
+def test_embed_rejects_misplaced_subtitles_and_keeps_original(files, monkeypatch):
+    d, mkv, s = files
+    good = info(VA + [sub(2, "hun", "subrip", "Magyar")])
+    monkeypatch.setattr(emb, "probe", lambda tool, p: good if Path(p).name.startswith(".tmp_") else info(VA))
+    monkeypatch.setattr(emb, "run_tool", lambda cmd, **kw: (
+        Path(cmd[-1]).write_bytes(b"NEW"), subprocess.CompletedProcess(cmd, 0, "", ""))[1])
+    monkeypatch.setattr(emb, "read_packets", lambda tool, p: packets(True))
+    with pytest.raises(emb.Fail, match="rossz helyen"):
+        emb.embed(mkv, s, emb.SRT_TRACK, False)
+    assert mkv.read_bytes() == b"ORIGINAL"
+    assert sorted(p.name for p in d.iterdir()) == ["a.hun.srt", "a.mkv"]
+    monkeypatch.setattr(emb, "read_packets", lambda tool, p: packets(False))
+    emb.embed(mkv, s, emb.SRT_TRACK, False)
+    assert mkv.read_bytes() == b"NEW"
