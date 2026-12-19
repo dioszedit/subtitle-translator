@@ -121,6 +121,10 @@ python3 addons/mkv-subs/embed_subs.py "Season 01/Sorozat - S01E01.srt" --lang ko
   „Magyar” sávokat a címük alapján ismeri fel.) Minden más sáv megmarad: a
   kiadó sávjai, a `hardsub-cover` dobozos ASS-sávja („Magyar (dobozos)”), és
   egy máshonnan származó azonos nyelvű sáv is (erről szól).
+- **Borítókép:** ha az `.mkv`-ban van beágyazott borító, melléklet marad. (Egy
+  korábbi változat második videósávot csinált belőle, és a lejátszó a film
+  helyett állóképet mutathatott; az ilyen fájlt a parancs újrafuttatása
+  helyreteszi.)
 - **Biztonság:** csere előtt ellenőrzi az új fájlt (videó-, hang- és
   mellékletsávok száma, hossz, az új sáv helye és jelölése); hibánál az
   eredeti érintetlen marad, ideiglenes fájl nem marad hátra. Több fájlnál egy

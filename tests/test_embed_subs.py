@@ -310,3 +310,68 @@ def test_embed_real_ffmpeg(tmp_path, monkeypatch):
     assert emb.main([str(eng), "--title", "English (CC)"]) == 0
     assert subs() == [("subrip", "hun", "Magyar", 1, 0), ("subrip", "eng", None, 0, 1),
                       ("subrip", "eng", "English (CC)", 0, 0)]
+
+
+# ── borítókép: melléklet marad, nem lesz belőle videósáv ────────────────────
+
+def cover(index, attached=1, **tags):
+    return {"index": index, "codec_type": "video", "codec_name": "mjpeg",
+            "tags": tags, "disposition": {"attached_pic": attached}}
+
+
+def test_mux_cmd_cover_is_attached_not_mapped():
+    streams = VA + [cover(2, filename="borito nev nelkul", mimetype="image/jpeg"),
+                    {"index": 3, "codec_type": "attachment"}]
+    cmd, _, _ = emb.mux_cmd("ffmpeg", "a.mkv", "a.srt", "t.mkv", streams, emb.SRT_TRACK, True,
+                            [(streams[2], Path("c0"))])
+    assert maps(cmd) == ["0:0", "0:a?", "1", "0:t?"]
+    assert cmd[cmd.index("-attach") + 1] == "c0"
+    assert ("-metadata:s:t:1", "mimetype=image/jpeg") in opts(cmd, "-metadata")   # a meglévő melléklet után
+    assert ("-metadata:s:t:1", "filename=cover.jpg") in opts(cmd, "-metadata")
+
+
+def test_check_mux_rejects_cover_turned_into_video():
+    hun = sub(3, "hun", "subrip", "Magyar", 1)
+    before = info(VA + [cover(2)])
+    assert emb.check_mux(before, info(VA + [cover(2), hun]), [], 0, emb.SRT_TRACK, True) == []
+    bad = emb.check_mux(before, info(VA + [cover(2, attached=0), hun]), [], 0, emb.SRT_TRACK, True)
+    assert any("borító" in x for x in bad) and any("videó" in x for x in bad)
+
+
+@pytest.mark.skipif(not (_tool("ffmpeg") and _tool("ffprobe")), reason="nincs ffmpeg/ffprobe")
+def test_embed_real_ffmpeg_keeps_and_repairs_cover(tmp_path, monkeypatch):
+    ff, fp = _tool("ffmpeg"), _tool("ffprobe")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("MKV_SUBS_DEFAULT", raising=False)
+    jpg, note = tmp_path / "kep.jpg", tmp_path / "font.txt"
+    subprocess.run([ff, "-v", "error", "-f", "lavfi", "-i", "color=red:s=64x64", "-frames:v", "1", str(jpg)],
+                   check=True)
+    note.write_text("melléklet", encoding="utf-8")
+    mkv = tmp_path / "Sorozat - S01E01.mkv"
+    subprocess.run([ff, "-v", "error", "-f", "lavfi", "-i", "color=s=320x240:d=2", "-f", "lavfi", "-i", "sine=d=2",
+                    "-c:v", "mpeg4", "-c:a", "mp2", "-attach", str(note), "-metadata:s:t:0", "mimetype=text/plain",
+                    "-attach", str(jpg), "-metadata:s:t:1", "mimetype=image/jpeg", str(mkv)], check=True)
+    srt = tmp_path / "Sorozat - S01E01.hun.srt"
+    srt.write_text("1\n00:00:00,500 --> 00:00:01,500\nszia\n", encoding="utf-8")
+
+    def shape():
+        st = emb.probe(fp, mkv)["streams"]
+        return (sum(s["codec_type"] == "video" and not emb.is_attached_pic(s) for s in st),
+                sum(map(emb.is_attached_pic, st)), sum(s["codec_type"] == "attachment" for s in st),
+                sum(s["codec_type"] == "subtitle" for s in st))
+
+    def cover_bytes():
+        streams = emb.probe(fp, mkv)["streams"]
+        return emb.extract_covers(ff, mkv, streams, tmp_path)[0][1].read_bytes()
+
+    assert shape() == (1, 1, 1, 0)
+    assert emb.main([str(srt), "--default"]) == 0
+    assert shape() == (1, 1, 1, 1) and cover_bytes() == jpg.read_bytes()
+
+    # a régi hiba: a borító videósávvá alakult — az újrafuttatás helyreteszi
+    broken = tmp_path / "broken.mkv"
+    subprocess.run([ff, "-v", "error", "-i", str(mkv), "-map", "0", "-c", "copy", str(broken)], check=True)
+    broken.replace(mkv)
+    if shape()[0] == 2:      # ffmpeg-verziótól függ, elrontja-e
+        assert emb.main([str(srt), "--default"]) == 0
+    assert shape() == (1, 1, 1, 1) and cover_bytes() == jpg.read_bytes()

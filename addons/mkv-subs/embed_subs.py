@@ -26,6 +26,7 @@ Mit csinál:
     a sáv a meglévők után kerül, nem alapértelmezettként, és a többi sáv
     jelölése nem változik. Állandó beállításként: MKV_SUBS_DEFAULT=1 a .env-ben
     (a --no-default felülírja);
+  - a borítóképet mellékletként őrzi meg (nem lesz belőle második videósáv);
   - csere előtt ellenőrzi az új fájlt (videó-, hang-, mellékletsávok száma,
     hossz, az új sáv helye és jelölése); hibánál az eredeti érintetlen marad,
     ideiglenes fájl nem marad hátra; több fájlnál egy hibás nem állítja le a
@@ -45,6 +46,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -153,6 +155,48 @@ def subtitles(info):
     return [s for s in info.get("streams", []) if s.get("codec_type") == "subtitle"]
 
 
+# ── borítókép ───────────────────────────────────────────────────────────────
+# Az ffprobe az mkv képmellékletét (borító) videósávként mutatja, `attached_pic`
+# jelöléssel. Sima `-map 0:v -c copy` után az ffmpeg valódi, nulla hosszú
+# videósávot ír belőle, és a lejátszó a film helyett az állóképet mutathatja.
+# Ezért a borító kikerül a másolt sávok közül, és mellékletként megy vissza.
+
+COVER_TYPES = {"mjpeg": ("image/jpeg", ".jpg"), "png": ("image/png", ".png")}
+
+
+def is_attached_pic(s):
+    return s.get("codec_type") == "video" and bool((s.get("disposition") or {}).get("attached_pic"))
+
+
+def is_cover(s):
+    """Borítókép — az is, amelyet egy korábbi mux már videósávvá alakított
+    (a képre utaló mimetype címkéje megmaradt): az újrafuttatás ezt helyreteszi."""
+    return is_attached_pic(s) or (s.get("codec_type") == "video"
+                                  and (tags(s).get("mimetype") or "").startswith("image/"))
+
+
+def cover_meta(s):
+    """-> (mimetype, fájlnév) a melléklethez."""
+    mime, ext = COVER_TYPES.get(s.get("codec_name"), (None, ""))
+    name = (tags(s).get("filename") or "").strip()
+    if Path(name).suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"):
+        name = "cover" + ext
+    return tags(s).get("mimetype") or mime or "application/octet-stream", name
+
+
+def extract_covers(ffmpeg, mkv, streams, folder):
+    """A borítóképek kimentése a folder-be -> [(sáv, fájl)]."""
+    out = []
+    for s in filter(is_cover, streams):
+        path = Path(folder) / f"cover{len(out)}"
+        r = run_tool([ffmpeg, "-v", "error", "-y", "-i", str(mkv), "-map", f"0:{s['index']}",
+                      "-c", "copy", "-frames:v", "1", "-f", "rawvideo", str(path)])
+        if r.returncode or not path.exists() or not path.stat().st_size:
+            raise Fail(f"a borítókép nem menthető ki: {(r.stderr or '').strip()[-300:]}")
+        out.append((s, path))
+    return out
+
+
 # ── mux ─────────────────────────────────────────────────────────────────────
 
 def plan(streams, track, default):
@@ -161,13 +205,19 @@ def plan(streams, track, default):
     return keep, (0 if default else len(keep))
 
 
-def mux_cmd(ffmpeg, mkv, sub, tmp, streams, track, default):
+def mux_cmd(ffmpeg, mkv, sub, tmp, streams, track, default, covers=()):
     keep, pos = plan(streams, track, default)
     order = [None] * len(keep)
     order.insert(pos, "new")
     it = iter(keep)
-    cmd = [ffmpeg, "-v", "error", "-y", "-i", str(mkv), "-i", str(sub),
-           "-map", "0:v", "-map", "0:a?"]
+    cmd = [ffmpeg, "-v", "error", "-y", "-i", str(mkv), "-i", str(sub)]
+    if covers:
+        for s in streams:
+            if s.get("codec_type") == "video" and not is_cover(s):
+                cmd += ["-map", f"0:{s['index']}"]
+    else:
+        cmd += ["-map", "0:v"]
+    cmd += ["-map", "0:a?"]
     for o in order:
         cmd += ["-map", "1" if o == "new" else f"0:{next(it)['index']}"]
     cmd += ["-map", "0:t?", "-c", "copy",
@@ -178,6 +228,12 @@ def mux_cmd(ffmpeg, mkv, sub, tmp, streams, track, default):
         for i in range(len(keep) + 1):
             if i != pos:
                 cmd += [f"-disposition:s:{i}", "-default"]
+    # a meglévő mellékletek (0:t?) után jönnek a borítók
+    first = sum(1 for s in streams if s.get("codec_type") == "attachment")
+    for n, (s, path) in enumerate(covers, first):
+        mime, name = cover_meta(s)
+        cmd += ["-attach", str(path), f"-metadata:s:t:{n}", f"mimetype={mime}",
+                f"-metadata:s:t:{n}", f"filename={name}"]
     return cmd + [str(tmp)], keep, pos
 
 
@@ -186,8 +242,17 @@ def check_mux(before, after, keep, pos, track, default):
     def count(info, typ):
         return sum(1 for s in info.get("streams", []) if s.get("codec_type") == typ)
 
+    def pics(info, test):
+        return sum(1 for s in info.get("streams", []) if test(s))
+
     problems = []
-    for typ, label in (("video", "videó"), ("audio", "hang"), ("attachment", "melléklet")):
+    covers, covers_after = pics(before, is_cover), pics(after, is_attached_pic)
+    if covers_after != covers:
+        problems.append(f"borítóképek száma {covers} -> {covers_after}")
+    videos, videos_after = count(before, "video") - covers, count(after, "video") - covers_after
+    if videos_after != videos:
+        problems.append(f"videósávok száma {videos} -> {videos_after}")
+    for typ, label in (("audio", "hang"), ("attachment", "melléklet")):
         if count(after, typ) != count(before, typ):
             problems.append(f"{label}sávok száma {count(before, typ)} -> {count(after, typ)}")
     subs = subtitles(after)
@@ -216,9 +281,12 @@ def embed(mkv: Path, sub: Path, track: Track, default: bool):
     ffmpeg, ffprobe = find_tool("ffmpeg"), find_tool("ffprobe")
     before = probe(ffprobe, mkv)
     tmp = mkv.with_name(f".tmp_{mkv.name}")
-    cmd, keep, pos = mux_cmd(ffmpeg, mkv, sub, tmp, before.get("streams", []), track, default)
+    streams = before.get("streams", [])
     try:
-        r = run_tool(cmd)
+        with tempfile.TemporaryDirectory() as folder:
+            covers = extract_covers(ffmpeg, mkv, streams, folder)
+            cmd, keep, pos = mux_cmd(ffmpeg, mkv, sub, tmp, streams, track, default, covers)
+            r = run_tool(cmd)
         if r.returncode:
             raise Fail(f"ffmpeg hiba: {(r.stderr or '').strip()[-300:]}")
         problems = check_mux(before, probe(ffprobe, tmp), keep, pos, track, default)
