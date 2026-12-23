@@ -27,6 +27,7 @@ történeti dokumentumok, nem frissülnek:
 | [archive/deep_review_otletek_v2.md](archive/deep_review_otletek_v2.md) | A nyitott tételek a v3-ban élnek tovább; a `subtr run` végigvivő parancs kikerült (az `epizod` skill váltotta ki) |
 | [archive/alap_szotarak.md](archive/alap_szotarak.md) | Megvalósult (2026-10): `glossaries/`, futáskori összefésülés, `subtr.py bases`; a terv és a magyar forráskutatás. A nyitott alapok (`ja-common`, `ko-sageuk`) a v3-ban |
 | [archive/antigravity_provider.md](archive/antigravity_provider.md) | Megvalósult: `--provider antigravity` (`subtr/providers/antigravity_cli.py`); a terv és a felderítés eredményei |
+| [archive/felirat-projekt-javaslatok.md](archive/felirat-projekt-javaslatok.md) | Megvalósult (2026-12-23, `b82bb9e`): 19 bejegyzés javítva és egységesítve a kínai alap-szótárakban (`zh-common`, `zh-historical`, `zh-wuxia`, `zh-xianxia`) |
 
 ## Konvenciók
 

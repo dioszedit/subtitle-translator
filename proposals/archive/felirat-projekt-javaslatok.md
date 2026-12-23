@@ -1,5 +1,22 @@
 # Javaslatok a subtitle-translator szótáraihoz
 
+> **Státusz: MEGVALÓSULT (2026-12-23)** — archiválva ugyanaznap. 19 bejegyzés
+> módosult a négy kínai alap-szótárban (`b82bb9e`).
+>
+> - **1. pont:** átvéve (Heir Apparent = örökös; Memorial / Spirit Tablet = emléktábla).
+> - **2. pont:** átvéve. Döntések: Sect Leader és Sect Master = rendfő (a megjegyzések
+>   sem ajánlják már a „Rendmester” alakot); New Year's Eve = a holdújév előestéje a
+>   `zh-xianxia`-ban is, a korábbi „óév estéje” kivétel megszűnt; Mentor = Mester
+>   mindkét szótárban, kisbetűvel, ha nem megszólítás.
+> - **3. pont:** sworn sister = esküdt nővér, poisoned wine = mérgezett bor; a Zi hour
+>   és a martial skill fordítása maradt, a megjegyzésük bővült. A Duke / Prince
+>   egybeesés szándékosan maradt: szükség esetén a sorozat `glossary.json`-ja választja szét.
+> - **4. pont:** a három hibás megjegyzés javítva. A hiányzó `ja-common` és `ko-sageuk`
+>   nem hiba (a program csak a létező alapokat állítja be); nyitott tételként a
+>   [../deep_review_otletek_v3.md](../deep_review_otletek_v3.md) tartja számon.
+>
+> Az alábbi szöveg az eredeti javaslat, a „Most” oszlopok a módosítás előtti állapotot mutatják.
+
 A `glossaries/` mappa átnézése alapján (a4f9d23 commit, 2026-12-22). Csak a kínai rétegeket (`zh-*`) néztem át tételesen.
 A webnovella-projekt innen tölti le a szótárakat, ezért az itt javított elem az `nv bases --sync` futtatása után ott is érvényes lesz.
 
