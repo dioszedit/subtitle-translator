@@ -53,7 +53,7 @@ def test_unmerges_card_and_unbreaks(tmp_path, monkeypatch):
 def _run(tmp_path, monkeypatch, reflow, merged, raw_merge=None, args=()):
     stem = tmp_path / "S - S01E01.hun"
     Path(f"{stem}.reflow.srt").write_text(_srt(reflow), encoding="utf-8")
-    Path(f"{stem}.merge.srt").write_text(raw_merge or _srt(merged), encoding="utf-8")
+    Path(f"{stem}.merge.srt").write_text(raw_merge or _srt(merged), encoding="utf-8", newline="")
     monkeypatch.setattr(sys, "argv", ["postmerge.py", str(stem), *args])
     pm.main()
     return Path(f"{stem}.merge.srt").read_text(encoding="utf-8")

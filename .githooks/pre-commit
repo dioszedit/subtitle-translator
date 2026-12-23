@@ -9,14 +9,17 @@
 root="$(git rev-parse --show-toplevel)"
 script="$root/scripts/check_copyright.py"
 
-if command -v python3 >/dev/null 2>&1; then
-    py=python3
-elif command -v python >/dev/null 2>&1; then
-    py=python
-elif command -v py >/dev/null 2>&1; then
-    py="py -3"
-else
-    echo "pre-commit: nincs python a PATH-on, a check_copyright kimaradt." >&2
+# Nem elég, hogy a parancs létezik: Windowson a python3/python lehet a Microsoft
+# Store üres aliasa, ami hibával kilép. Az első ténylegesen futó Python kell.
+py=
+for candidate in python3 python "py -3"; do
+    if $candidate -c "" >/dev/null 2>&1; then
+        py=$candidate
+        break
+    fi
+done
+if [ -z "$py" ]; then
+    echo "pre-commit: nincs működő python a PATH-on, a check_copyright kimaradt." >&2
     exit 0
 fi
 

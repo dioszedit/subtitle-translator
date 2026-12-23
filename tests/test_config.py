@@ -589,7 +589,7 @@ def test_expand_patterns_relative(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "input").mkdir()
     (tmp_path / "input" / "a.eng.vtt").write_text("")
-    assert config.expand_patterns(["input/*.eng.vtt"]) == ["input/a.eng.vtt"]
+    assert config.expand_patterns(["input/*.eng.vtt"]) == [os.path.join("input", "a.eng.vtt")]
     assert config.expand_patterns(["*.nincs"]) == ["*.nincs"]
 
 

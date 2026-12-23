@@ -52,7 +52,7 @@ def test_numbered_cues_are_renumbered_and_vtt_noise_dropped():
 
 def test_cue_count_is_preserved_and_srt_parser_reads_it(tmp_path):
     src = tmp_path / "x.hun.vtt"
-    src.write_text(UNNUMBERED, encoding="utf-8")
+    src.write_text(UNNUMBERED, encoding="utf-8", newline="")
     dst = tmp_path / "x.hun.srt"
     assert vtt2srt.convert_file(src, dst) == 2
     from subtr.srt import parse_sections
