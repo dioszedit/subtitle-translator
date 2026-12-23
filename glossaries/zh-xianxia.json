@@ -15,7 +15,7 @@
     {
       "en": "Mentor",
       "hu": "Mester",
-      "context": "a 师父 másik angol alakja; ugyanaz, mint a „Master”. Forrás: egy xianxia sorozat glossaryja alapján (két sorozat egyezően)"
+      "context": "a 师父 másik angol alakja; ugyanaz, mint a „Master”; kisbetűvel, ha nem megszólítás. Forrás: egy xianxia sorozat glossaryja alapján (két sorozat egyezően)"
     },
     {
       "en": "Grandmaster",
@@ -99,13 +99,13 @@
     },
     {
       "en": "Sect Leader",
-      "hu": "a rend vezetője",
-      "context": "a rend feje (掌门/宗主); megszólításként „Vezető” helyett inkább a cím + név. A „Sect” alapalakjához igazítva; ha a sorozat „Rend”-et használ: „rendfő” / „Rendmester”. sorozatban felülírható. Döntés (2026-10): a Sect = rend döntésből."
+      "hu": "rendfő",
+      "context": "a rend feje (掌门/宗主); névvel: „Li rendfő”. Sorozatban felülírható. Döntés (2026-10): a Sect = rend döntésből."
     },
     {
       "en": "Sect Master",
-      "hu": "Rendmester",
-      "context": "a „Sect Leader” másik angol alakja. Egy kínai sorozat glossaryja (Sect = Rend) „Rendmester”-t használt. sorozatban felülírható. Döntés (2026-10): a Sect = rend döntésből."
+      "hu": "rendfő",
+      "context": "a „Sect Leader” másik angol alakja, ugyanaz a tisztség. Sorozatban felülírható. Döntés (2026-10): a Sect = rend döntésből."
     },
     {
       "en": "Patriarch",
@@ -393,7 +393,7 @@
     },
     {
       "en": "Heaven's will",
-      "hu": "az ég akarata",
+      "hu": "az Ég akarata",
       "context": "天意. Forrás: egy xianxia sorozat glossaryja alapján; egy kínai történelmi sorozat glossaryja („az Ég akarata”)"
     },
     {
@@ -504,7 +504,7 @@
     {
       "en": "artifact",
       "hu": "ereklye",
-      "context": "法宝/神器. Forrás: egy xianxia sorozat glossaryja alapján (ott is jelezve, hogy egybeeshet a „magic instrument”-tel) —"
+      "context": "法宝/神器. Forrás: egy xianxia sorozat glossaryja alapján (ott is jelezve, hogy egybeeshet a „magic instrument”-tel)."
     },
     {
       "en": "spirit treasure",
@@ -783,7 +783,7 @@
     },
     {
       "en": "New Year's Eve",
-      "hu": "óév estéje",
+      "hu": "a holdújév előestéje",
       "context": "除夕/除岁夜 — a holdújév előestéje; nem „szilveszter”"
     },
     {
@@ -1000,7 +1000,7 @@
     },
     {
       "en": "Heaven's will cannot be defied.",
-      "hu": "Az ég akaratával nem lehet szembeszállni.",
+      "hu": "Az Ég akaratával nem lehet szembeszállni.",
       "context": "Forrás: egy xianxia sorozat glossaryja alapján"
     },
     {

@@ -139,8 +139,8 @@
     },
     {
       "en": "Mentor",
-      "hu": "mester",
-      "context": "tanító / mester tiszteletteljes megszólítása a tanítvány részéről. 2 sorozat egyezik."
+      "hu": "Mester",
+      "context": "tanító / mester tiszteletteljes megszólítása a tanítvány részéről; kisbetűvel, ha nem megszólítás. 2 sorozat egyezik."
     },
     {
       "en": "Benefactor",
@@ -243,7 +243,7 @@
     {
       "en": "Zi hour",
       "hu": "éjfél",
-      "context": "子时 — 23–01 óra; szövegben „éjfél” (vagy „éjfélkor”)"
+      "context": "子时 — 23–01 óra; szövegben „éjfél” (vagy „éjfélkor”); ha a pontos idő számít, „éjféltájt”"
     },
     {
       "en": "Wish Tree",
@@ -268,7 +268,7 @@
     {
       "en": "New Year's Eve",
       "hu": "a holdújév előestéje",
-      "context": "除夕, a holdújév előtti este; a „Chinese New Year's Eve” rövid alakja. Xianxiában a zh-xianxia „óév estéje” érvényes. 1 sorozat."
+      "context": "除夕, a holdújév előtti este; a „Chinese New Year's Eve” rövid alakja. 1 sorozat."
     },
     {
       "en": "Heaven",
@@ -277,8 +277,8 @@
     },
     {
       "en": "New Year's Day",
-      "hu": "újév napja",
-      "context": "春节/新年 — a holdújév első napja (vö. „New Year's Eve” = óév estéje)"
+      "hu": "holdújév napja",
+      "context": "春节/新年 — a holdújév első napja (vö. „New Year's Eve” = a holdújév előestéje)"
     },
     {
       "en": "li",
@@ -287,7 +287,7 @@
     },
     {
       "en": "sworn sister",
-      "hu": "fogadott nővér",
+      "hu": "esküdt nővér",
       "context": "结拜姐妹; a sworn brothers női párja"
     },
     {
@@ -308,7 +308,7 @@
     {
       "en": "martial skill",
       "hu": "harcművészet",
-      "context": "武功; harci képesség"
+      "context": "武功; harci képesség; ha egy szereplő tudásáról van szó, „harci tudás” is lehet"
     }
   ],
   "phrases": [

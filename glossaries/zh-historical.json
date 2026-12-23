@@ -269,8 +269,8 @@
     },
     {
       "en": "Heir Apparent",
-      "hu": "trónörökös",
-      "context": "世子; hercegi vagy királyi örökös"
+      "hu": "örökös",
+      "context": "世子; főnemesi cím (herceg, márki) örököse. NEM a trónörökös (太子, Crown Prince)."
     },
     {
       "en": "Princess Consort",
@@ -607,8 +607,8 @@
     },
     {
       "en": "poisoned wine",
-      "hu": "méregpohár",
-      "context": "鸩酒; kegyelemből felkínált öngyilkossági mód"
+      "hu": "mérgezett bor",
+      "context": "鸩酒; maga az ital. Kegyelemből felkínált vagy kiszabott halálnál „méregpohár” is lehet."
     },
     {
       "en": "Three Letters",
@@ -627,13 +627,13 @@
     },
     {
       "en": "Memorial Tablet",
-      "hu": "sírtábla",
-      "context": "牌位; az elhunyt nevét viselő emléktábla"
+      "hu": "emléktábla",
+      "context": "牌位; az elhunyt nevét viselő fatábla a házi szentélyben. NE „sírtábla”, NE „szellemtábla”."
     },
     {
       "en": "Spirit Tablet",
-      "hu": "sírtábla",
-      "context": "牌位; azonos a Memorial Tablettel; NE „szellemtábla”"
+      "hu": "emléktábla",
+      "context": "牌位; azonos a Memorial Tablettel: az elhunyt nevét viselő fatábla a házi szentélyben. NE „sírtábla”, NE „szellemtábla”."
     },
     {
       "en": "Book of Rites",
